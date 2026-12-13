@@ -21,7 +21,7 @@ Evermore uses GitHub Issues for tracking (see ADR 0023 (github-native-project-ma
 - **Vector DB:** Supabase Postgres + pgvector (HNSW cosine + GIN full-text)
 - **Auth:** Supabase Auth / JWKS (RS256 JWT), RLS
 - **Observability:** structlog (JSON) + OpenTelemetry (GCP Cloud Trace / Jaeger) + Langfuse
-- **Deploy:** Cloud Run
+- **Deploy:** Cloudflare Containers (ADR 0029)
 
 ## Commands
 
@@ -38,7 +38,7 @@ uv run uvicorn retriever.main:app --reload --port 8001
 uv run ruff check src/ tests/ --fix
 uv run ruff format src/ tests/
 
-# Type checking (strict mode required — use python -m mypy, NOT uv run mypy)
+# Type checking (strict mode required; `uv run mypy` and `uv run python -m mypy` both work, and `make lint` uses the former)
 uv run python -m mypy src/ --strict
 
 # Run tests with coverage (unit tests only, 80% minimum)
@@ -95,7 +95,7 @@ See [CONTRIBUTING.md](../../CONTRIBUTING.md) for full setup instructions includi
 
 ## CI/CD
 
-Repo-wide workflows live in `.github/workflows/`: `ci.yml` (lint/typecheck/test, path-filtered per stack, gated by the `ci-success` job), `claude.yml` and `claude-code-review.yml` (`@claude` automation), `deploy.yml` (Cloud Run / Cloudflare Pages deploys), and `mutation.yml` (mutation testing). See `ci.yml` for the current job graph.
+Repo-wide workflows live in `.github/workflows/`: `ci.yml` (lint/typecheck/test, path-filtered per stack, gated by the `ci-success` job), `claude.yml` and `claude-code-review.yml` (`@claude` automation), `deploy.yml` (Cloudflare Containers / Pages deploys), and `mutation.yml` (mutation testing). See `ci.yml` for the current job graph.
 
 ## Project Structure
 
@@ -145,7 +145,7 @@ retriever/
 
 These are non-obvious issues discovered during development:
 
-**mypy invocation:** Always use `uv run python -m mypy`, not `uv run mypy`. The `mypy` binary is not on PATH in the uv venv; `python -m mypy` is the reliable path.
+**mypy invocation:** Both `uv run mypy` and `uv run python -m mypy` work. `make lint` uses `uv run mypy`; `python -m mypy` also guarantees the project's pinned mypy runs rather than a globally-installed one.
 
 **aiobreaker mypy override:** `aiobreaker` has no type stubs. Using `ignore_missing_imports = true` alone is insufficient — set `follow_imports = "skip"` in the override block:
 ```toml
@@ -191,60 +191,14 @@ Use this index to find relevant documentation without loading all files. Read on
 
 | Path | Purpose | Read When |
 |------|---------|-----------|
-| `docs/guides/deployment.md` | Cloud Run + Cloudflare Pages deployment instructions | Deploying, configuring environments |
+| `docs/guides/cloudflare-containers.md` | Cloudflare Containers deployment (ADR 0029) | Deploying, configuring environments |
+| `docs/guides/deployment.md` | Legacy Cloud Run guide | Only for history on the old Cloud Run setup |
 | `docs/guides/adding-documents.md` | Managing policy documents for RAG | Working with document ingestion |
 
 ### Architectural Decision Records (ADRs)
 
-Read ADRs when you need to understand *why* a technical choice was made or when considering changes to that area.
-
-**Foundation & Stack**
-| ADR | Path | Topics |
-|-----|------|--------|
-| 0001 | `docs/decisions/0001_tech-stack.md` | Python, FastAPI, Pydantic, async |
-| 0003 | `docs/decisions/0003_system-architecture.md` | Modular monolith, clean architecture, module boundaries |
-| 0011 | `docs/decisions/0011_development-environment.md` | Dev containers, VS Code, Codespaces |
-
-**LLM & RAG Pipeline**
-| ADR | Path | Topics |
-|-----|------|--------|
-| 0002 | `docs/decisions/0002_llm-provider-strategy.md` | OpenRouter, Claude, provider abstraction, fallback |
-| 0004 | `docs/decisions/0004_vector-database.md` | Chroma, embeddings storage, persistence |
-| 0005 | `docs/decisions/0005_embedding-model.md` | text-embedding-3-small, OpenAI embeddings |
-| 0013 | `docs/decisions/0013_semantic-caching.md` | Query caching, similarity matching, cost reduction |
-| 0016 | `docs/decisions/0016_hybrid-retrieval.md` | BM25, semantic search, Cohere reranking |
-| 0017 | `docs/decisions/0017_conversation-history-schema.md` | Messages table, no FK constraint, MVP schema |
-
-**Safety & Security**
-| ADR | Path | Topics |
-|-----|------|--------|
-| 0007 | `docs/decisions/0007_authentication-strategy.md` | JWT, session management, future SSO |
-| 0009 | `docs/decisions/0009_content-safety.md` | Moderation API, input/output filtering |
-| 0012 | `docs/decisions/0012_rate-limiting.md` | slowapi, per-session limits, abuse prevention |
-| 0014 | `docs/decisions/0014_hallucination-detection.md` | Claim verification, grounding, accuracy |
-| 0015 | `docs/decisions/0015_prompt-injection-defense.md` | Pattern detection, attack prevention |
-
-**Infrastructure & Operations**
-| ADR | Path | Topics |
-|-----|------|--------|
-| 0006 | `docs/decisions/0006_frontend-architecture.md` | Jinja2, HTMX, Tailwind, server-rendered |
-| 0008 | `docs/decisions/0008_observability-stack.md` | ~~Superseded by 0019~~ Sentry, structlog |
-| 0019 | `docs/decisions/0019_gcp-native-observability.md` | GCP Cloud Trace, Langfuse, OTel, structlog |
-| 0010 | `docs/decisions/0010_resilience-patterns.md` | Circuit breakers, retries, timeouts, aiobreaker |
-
-**Reference**
-| ADR | Path | Topics |
-|-----|------|--------|
-| - | `docs/decisions/README.md` | Decision index and folder rules; new decisions go through `/daedalus:decide` |
-
-### Quick Reference
-
-| Topic | Primary Doc | Related ADRs |
-|-------|-------------|--------------|
-| RAG pipeline | `docs/architecture.md` | 002, 004, 005, 013, 014, 016, 017 |
-| Security | `docs/development-standards.md` | 007, 009, 012, 015 |
-| Deployment | `docs/guides/deployment.md` | 010, 018 |
-| Code patterns | `docs/development-standards.md` | 001, 003 |
+ADRs live at the repo root, not under this service's `docs/`: see [docs/decisions/README.md](../../docs/decisions/README.md) for the index and current status of each.
+The accepted ADRs most relevant here are 0020, 0026, 0027, 0028, 0029, and 0030.
 
 ### Other Resources
 
