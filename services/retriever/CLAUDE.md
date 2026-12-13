@@ -106,7 +106,7 @@ services/retriever/
 ├── src/retriever/          # Application source
 ├── tests/                  # Tests
 ├── alembic/                # Database migrations
-├── docs/                   # Architecture docs and ADRs
+├── docs/                   # Architecture docs and guides
 └── pyproject.toml          # uv-managed dependencies
 ```
 
@@ -145,7 +145,7 @@ retriever/
 
 These are non-obvious issues discovered during development:
 
-**mypy invocation:** Both `uv run mypy` and `uv run python -m mypy` work. `make lint` uses `uv run mypy`; `python -m mypy` also guarantees the project's pinned mypy runs rather than a globally-installed one.
+**mypy invocation:** Both `uv run mypy` and `uv run python -m mypy` work. `make lint` uses `uv run mypy`.
 
 **aiobreaker mypy override:** `aiobreaker` has no type stubs. Using `ignore_missing_imports = true` alone is insufficient — set `follow_imports = "skip"` in the override block:
 ```toml
@@ -198,7 +198,7 @@ Use this index to find relevant documentation without loading all files. Read on
 ### Architectural Decision Records (ADRs)
 
 ADRs live at the repo root, not under this service's `docs/`: see [docs/decisions/README.md](../../docs/decisions/README.md) for the index and current status of each.
-The accepted ADRs most relevant here are 0020, 0026, 0027, 0028, 0029, and 0030.
+The ADRs most relevant here are 0020, 0026, 0027, 0028, 0029, and 0030; the index carries each one's status.
 
 ### Other Resources
 

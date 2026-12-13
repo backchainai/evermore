@@ -66,6 +66,8 @@ tests/
 
 The integration suite and a locally-run API both need Postgres. `docker-compose.test.yml` provides an ephemeral pgvector container on port 5434:
 
+For a persistent dev database use `docker compose up -d` instead; both compose files bind port 5434, so run one at a time.
+
 ```bash
 docker compose -f docker-compose.test.yml up -d   # start Postgres + pgvector
 uv run alembic upgrade head                        # apply the schema

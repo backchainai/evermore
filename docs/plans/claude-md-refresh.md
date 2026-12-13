@@ -31,6 +31,10 @@ Run the steps one after another. Each ends in a commit of its own file only (`gi
    Requirements 4, 5, 6.
 4. retriever: Stack "Deploy" line to Cloudflare Containers (ADR 0029); CI/CD `deploy.yml` description to Cloudflare Containers / Pages; rewrite the Commands comment and "mypy invocation" gotcha so both `uv run mypy` and `uv run python -m mypy` are valid and `make lint` uses the former. Replace the "Architectural Decision Records (ADRs)" subsection and "Quick Reference" table with a two-line signpost written as the repo-root link `[docs/decisions/README.md](../../docs/decisions/README.md)`, stating that ADRs live at the repo root (not under this service's `docs/`) and naming 0020, 0026, 0027, 0028, 0029, 0030. Add a Guides row for `docs/guides/cloudflare-containers.md` and relabel `docs/guides/deployment.md` as the legacy Cloud Run guide. Leave the Observability line and OTel exporter gotcha untouched. Requirements 7-11.
 
+## Departures
+
+- Review fixes beyond the listed edits, in `services/retriever/CLAUDE.md` and `services/petdata/CLAUDE.md`: the retriever layout comment now reads "Architecture docs and guides" (it contradicted the ADR signpost), the signpost no longer calls 0030 accepted (its body says proposed), the mypy gotcha drops an unverified claim, and petdata's Local database section notes the shared port 5434.
+
 ## Tests
 
 No automated tests are added: the change is prose. Each spec acceptance test is a grep or diff observation, run after its step.
