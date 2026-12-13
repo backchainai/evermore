@@ -8,7 +8,7 @@ Mechanical and, later, LLM-assisted grading for Evermore kennel card
 Compositions. This is the tech-stack scaffold (issue #293): a health
 endpoint, `/llms.txt` discovery, and structured logging/tracing. No
 domain grading logic, data layer, or auth are wired up yet: those land in
-#294 (domain), #296 (data layer), #298 (auth).
+#294 (port the pipeline core), #296 (Supabase-backed store), #298 (API routes with auth).
 
 **Architecture:** Standalone FastAPI service, no database (yet).
 
@@ -99,7 +99,6 @@ forward references.
 
 ## Out of scope (tracked separately)
 
-- Domain grading logic: #294
-- Data layer (persistence for grades/history): #296
-- Auth: #298
-- CI wiring (`.github/workflows/`): follow-up, not part of this scaffold
+- Domain grading logic: #294 (port the pipeline core)
+- Data layer (persistence for grades/history): #296 (Supabase-backed store)
+- Auth: #298 (API routes with auth)
