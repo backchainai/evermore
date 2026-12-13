@@ -1,6 +1,6 @@
 # Review policy
 
-The `reviewer` agent applies these passes to `git diff origin/<default>...HEAD` in a fresh context. The ship skill hands it the findings of `/code-review` for the bugs pass and of the `security` agent, which runs `/security-review`, for the security pass (skipped when every changed path is Markdown), and the reviewer confirms, ranks, or drops each. Findings inform the human reviewer and never approve a pull request; an Important finding still open in the third review cycle stops `/daedalus:ship` before it opens one.
+`/code-review` applies these passes to `git diff <base>...HEAD` in `/daedalus:build`, before the change is delivered. Findings inform the human reviewer and never approve a change.
 
 ## Passes
 
@@ -10,8 +10,8 @@ The `reviewer` agent applies these passes to `git diff origin/<default>...HEAD` 
 
 ## Severity
 
-- **Important**: a defect, a security exposure, or a departure from the spec or plan. Each one is fixed before the pull request opens; `/daedalus:ship` stops for the operator when one is still open in its third review cycle.
-- **Nit**: style or a small improvement. Report at most five of your own; list every finding passed in from `/code-review` or `/security-review` with its disposition.
+- **Important**: a defect, a security exposure, or a departure from the spec or plan. Each one is fixed before the change is delivered.
+- **Nit**: style or a small improvement. Report at most five of your own.
 
 ## Callouts
 
