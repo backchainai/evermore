@@ -1,35 +1,10 @@
 # petdata
 
-## Repository Overview
+## Overview
 
-petdata is an automated adoption profile generator for nonprofit animal shelters. It extracts animal data from a shelter's Shelter Management System (SMS), analyzes behavioral trends using time-decay algorithms, and generates evidence-based adoption profiles using LLMs.
+petdata extracts animal data from a shelter's Shelter Management System (SMS) and stores it as the canonical Animal Record on Supabase Postgres with pgvector.
 
-**Current Phase:** Phase 1 complete (data extraction and storage on Supabase Postgres).
-**Next Phase:** Time-decay behavioral analysis.
-
-## Project Status
-
-### Phase 1: Data Extraction (✓ Complete)
-
-- 7 Pydantic domain models with computed properties and validation
-- Supabase Postgres + pgvector accessed through async SQLAlchemy 2.0 (asyncpg)
-- Alembic owns the schema (foreign keys, indexes, cascade deletes, a `tenant_id` column on every table for row-level security)
-- Async repository pattern with full CRUD operations over a request-scoped session
-- Unit suite plus a Postgres-backed integration suite
-- Quality tooling: ruff, mypy (strict mode), bandit, pytest with coverage
-
-### Phase 2: Behavioral Analysis (Next)
-
-- Time-decay algorithm for volunteer ratings (exponential decay)
-- Behavioral trend detection over the shelter stay
-- Recent observations (last 3 months) weighted more heavily
-- Aggregate scoring with confidence levels
-
-### Phase 3: Profile Generation (Planned)
-
-- LLM-generated adoption profiles
-- Evidence-based behavioral descriptions from analysis
-- Shelter-approved content guidelines and templates
+**Status:** Data layer complete. Next: time-decay behavioral analysis and listing engagement data (ADR 0036). Profile generation is owned by BioWriter.
 
 ## Tech Stack
 
@@ -67,10 +42,14 @@ src/petdata/
     │   ├── models.py              # 7 Pydantic domain models (Animal, VolunteerNote, ...)
     │   └── repository.py          # Async Database class with CRUD operations
     ├── api/                       # SMS extraction HTTP client
+    ├── auth/                      # Request auth dependencies
+    ├── shelterluv/                # Read-only SMS source extraction client (docs only so far); see its CLAUDE.md
     └── web/                       # API routes, request/response schemas, dependencies
 
 alembic/                           # Migration environment (schema source of truth)
 alembic.ini
+worker/                            # Cloudflare Worker router fronting the container (ADR 0029)
+docker-compose.yml                 # Persistent dev Postgres on 5434; shares the port with docker-compose.test.yml, run one at a time
 docker-compose.test.yml            # Local pgvector Postgres (port 5434)
 
 tests/
@@ -81,11 +60,13 @@ tests/
 
 ## Build/Test Commands
 
-**CRITICAL:** Always use the `uv run` prefix (enforced by the `pre_tool_use_uv.py` hook). Install dev tooling with `uv sync --extra dev`.
+**CRITICAL:** Always use the `uv run` prefix. Install dev tooling with `uv sync --extra dev`.
 
 ### Local database
 
 The integration suite and a locally-run API both need Postgres. `docker-compose.test.yml` provides an ephemeral pgvector container on port 5434:
+
+For a persistent dev database use `docker compose up -d` instead; both compose files bind port 5434, so run one at a time.
 
 ```bash
 docker compose -f docker-compose.test.yml up -d   # start Postgres + pgvector

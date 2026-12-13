@@ -20,8 +20,8 @@ Stacker is a **portal frontend** that hosts module UIs for independent backend s
 
 | Module | Backend Service | API URL Env Var |
 |--------|----------------|-----------------|
-| Retriever | Retriever API (Cloud Run) | `PUBLIC_RETRIEVER_API_URL` |
-| Pet Data | Pet Data API (Cloud Run) | `PUBLIC_PETDATA_API_URL` |
+| Retriever | Retriever API (Cloudflare Containers) | `PUBLIC_RETRIEVER_API_URL` |
+| Pet Data | Pet Data API (Cloudflare Containers) | `PUBLIC_PETDATA_API_URL` |
 
 Each module provides:
 - `src/lib/modules/{id}/index.ts` — `ModuleDefinition` export
@@ -48,6 +48,9 @@ npm run gen:types
 
 # Production build
 npm run build
+
+# Unit tests (Vitest)
+npm run test:unit
 
 # E2E tests (Playwright — requires build first)
 npm run test:e2e
