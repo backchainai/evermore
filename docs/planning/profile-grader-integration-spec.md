@@ -125,8 +125,8 @@ entry point `grade`. No network in tests; the judge is the only paid dependency 
   against the pydantic contract), unknown slug → 404, reserved `index` slug → 400, malformed
   slugs → 400, root serves HTML, missing index → 404.
 
-The parsing tests are specific to the shelter website's layout and mostly retire with `parse.py`; the scoring,
-record, and server tests port and are the regression floor for the port.
+The parsing tests are specific to the shelter website's layout and mostly retire with `parse.py`; the
+scoring, record, and server tests port and are the regression floor for the port.
 
 ---
 
