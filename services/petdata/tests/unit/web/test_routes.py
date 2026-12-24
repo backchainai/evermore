@@ -12,7 +12,7 @@ def test_animal_to_response_exposes_species_location_custody_and_synced_at() -> 
         id="A-00000",
         name="Buddy",
         species="dog",
-        location="Line 3, 3A",
+        location="Kennel 12",
         custody_location="foster",
         last_synced_at="2026-06-02T08:30:00+00:00",
     )
@@ -20,6 +20,6 @@ def test_animal_to_response_exposes_species_location_custody_and_synced_at() -> 
     response = _animal_to_response(animal)
 
     assert response.species == "dog"
-    assert response.location == "Line 3, 3A"
+    assert response.location == "Kennel 12"
     assert response.custody_location == "foster"
     assert response.synced_at == animal.last_synced_at

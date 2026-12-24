@@ -240,7 +240,7 @@ class TestParseVolunteerNoteResponse:
                 {
                     "id": "note123",
                     "Animal ID": "A-001",
-                    "Volunteer Name": "Chris Krough",
+                    "Volunteer Name": "Sam",
                     "Note Date": "2025-01-12T10:00:00",
                     "Note Text": "Good walk today",
                     "Strong on Leash": 4,
@@ -253,7 +253,7 @@ class TestParseVolunteerNoteResponse:
         notes = parse_volunteer_note_response(raw)
         assert len(notes) == 1
         assert notes[0].animal_id == "A-001"
-        assert notes[0].volunteer_name == "Chris Krough"
+        assert notes[0].volunteer_name == "Sam"
         assert notes[0].rating_strong_on_leash == 4
 
     def test_empty_records_list_returns_empty_list(self):
@@ -336,7 +336,7 @@ class TestParseVolunteerNoteResponse:
                 {
                     "id": "note123",
                     "Animal ID": "A-001",
-                    "Volunteer Name": "Chris Krough",
+                    "Volunteer Name": "Sam",
                     "Note Date": "2025-01-12T10:00:00",
                     "Note Text": "Good walk today",
                     "Strong on Leash": 4,
@@ -350,7 +350,7 @@ class TestParseVolunteerNoteResponse:
         note = parse_volunteer_note_response(raw)[0]
         assert note.source_record_id == "note123"
         assert note.animal_id == "A-001"
-        assert note.volunteer_name == "Chris Krough"
+        assert note.volunteer_name == "Sam"
         assert note.note_date == "2025-01-12T10:00:00"
         assert note.note_text == "Good walk today"
         assert note.rating_strong_on_leash == 4
