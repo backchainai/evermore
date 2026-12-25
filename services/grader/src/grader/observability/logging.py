@@ -59,7 +59,10 @@ def configure_logging(*, debug: bool = False) -> None:
     else:
         processors = [
             *shared_processors,
-            structlog.processors.dict_tracebacks,
+            # Compact tracebacks: the file, line, and function of each frame.
+            structlog.processors.ExceptionRenderer(
+                structlog.tracebacks.ExceptionDictTransformer(show_locals=False)
+            ),
             structlog.processors.JSONRenderer(),
         ]
 
