@@ -125,6 +125,7 @@ retriever/
 │   ├── embeddings/         # OpenAIEmbeddingProvider (via LLM gateway)
 │   ├── llm/                # OpenAICompatProvider + FallbackLLMProvider (via LLM gateway)
 │   ├── observability/      # structlog JSON + OTel (GCP/OTLP/console) + Langfuse + RequestIdMiddleware
+│   ├── request_limits.py   # RequestSizeLimitMiddleware (413 by path)
 │   ├── safety/             # PromptInjectionDetector, OpenAIModerator, HallucinationDetector, ConfidenceScorer, SafetyService
 │   └── vectordb/           # PgVectorStore (HNSW cosine + GIN full-text)
 └── modules/
@@ -158,7 +159,7 @@ follow_imports = "skip"
 
 **LLM gateway routing:** `settings.llm_gateway_base_url` resolves the gateway base URL. `LLM_GATEWAY_URL` overrides it to any OpenAI-compatible gateway; otherwise `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_GATEWAY_ID` derive the Cloudflare AI Gateway URL; with neither set it raises `ValueError` (the gateway is required, there is no no-gateway path). All LLM and embedding providers must use this property, not hardcoded URLs.
 
-**File upload:** Uses ephemeral FS (process-and-discard) — processes, chunks, and embeds content, stores in pgvector, discards raw file. If Supabase Storage is needed later, only the upload handler changes.
+**File upload:** Uses ephemeral FS (process-and-discard) — processes, chunks, and embeds content, stores in pgvector, discards raw file. If Supabase Storage is needed later, only the upload handler changes. Take the uploaded file from the `_uploaded_file` dependency, not a route parameter, so the checks keep their order: access, size, content. `RequestSizeLimitMiddleware` limits every request body: 20 MB plus form overhead for uploads, 64 KB for everything else. A new route that takes a larger body needs its own entry in `path_limits` in `main.py`.
 
 **Docling document processing:** Document processing uses Docling's `DocumentConverter` + `HybridChunker`. All Docling imports are lazy (inside methods) to avoid loading PyTorch at import time. `FormatAwareProcessor` routes `.md`/`.txt` through a lightweight `SimplePipeline` (no ML) and binary formats (PDF, DOCX, PPTX, XLSX, HTML, images) through the full ML pipeline. The `process()` method is sync; `RAGService.index_document()` wraps it with `asyncio.to_thread()`.
 

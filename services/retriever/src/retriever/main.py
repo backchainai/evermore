@@ -28,9 +28,15 @@ from retriever.infrastructure.observability.middleware import (
 )
 from retriever.infrastructure.observability.tracing import configure_tracing
 from retriever.infrastructure.rate_limit import configure_rate_limiting
+from retriever.infrastructure.request_limits import (
+    MULTIPART_OVERHEAD_BYTES,
+    RequestSizeLimitMiddleware,
+)
 from retriever.modules.auth import require_subscription
+from retriever.modules.documents.routes import UPLOAD_PATH
 from retriever.modules.documents.routes import router as documents_router
 from retriever.modules.messages.routes import router as messages_router
+from retriever.modules.rag.loader import MAX_FILE_SIZE_BINARY
 from retriever.modules.rag.routes import router as rag_router
 
 logger = structlog.get_logger(__name__)
@@ -157,11 +163,18 @@ def create_app() -> FastAPI:
         host=settings.langfuse_host,
     )
 
+    # Size limits are added first, so they are the innermost user middleware:
+    # a 413 still gets a request ID and CORS headers on its way out.
+    app.add_middleware(
+        RequestSizeLimitMiddleware,
+        path_limits={UPLOAD_PATH: MAX_FILE_SIZE_BINARY + MULTIPART_OVERHEAD_BYTES},
+    )
+
     # Exception handling must sit inside CORS so 500 responses are built
     # below the CORS layer and still carry Access-Control-Allow-Origin.
     # Starlette would otherwise route a base-Exception handler to the
     # outermost ServerErrorMiddleware, above CORS, and the browser would
-    # block the error. Added first, so it is the innermost user middleware.
+    # block the error.
     app.add_middleware(ExceptionHandlingMiddleware)
 
     # Request ID must be added before CORS (outer middleware runs first)
