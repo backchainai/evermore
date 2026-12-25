@@ -49,7 +49,7 @@ class TestAnimal:
             weight_lbs=65.5,
             birth_date="2022-01-15",
             intake_date="2024-06-01",
-            location="Line 3, 3A",
+            location="Kennel 12",
             color_category="Green",
             custody_location="kennel",
             photo_url="https://example.com/photo.jpg",

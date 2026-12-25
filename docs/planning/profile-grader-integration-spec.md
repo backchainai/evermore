@@ -61,8 +61,8 @@ a **read/scoring consumer**. It never mutates animal data. It scores adoption pr
   age, weight, status) come from the **Animal Record** (Pet Data owns it).
 
 So the grader reads from both: structured facets from the Animal Record and narrative prose
-from the Composition. This is a change from the prototype, which scraped both out of one FOHA
-web page. See Section 4.1 (the input adapter) and Section 9 decision D2.
+from the Composition. This is a change from the prototype, which scraped both out of one
+shelter web page. See Section 4.1 (the input adapter) and Section 9 decision D2.
 
 "Extraction" in Evermore means Pet Data pulling from a shelter system, not this tool crawling
 a website. **All scraping is removed** on the port (Section 7).
@@ -78,8 +78,8 @@ entry point `grade`. No network in tests; the judge is the only paid dependency 
 
 | Module | Lines | Responsibility | Port disposition |
 |---|---|---|---|
-| `parse.py` | 273 | FOHA WordPress markdown → `Profile` (sections, tags, facets, photos); rubric v1.1 added label-based heading detection and comment-boundary stripping, both FOHA-web-specific | **Replace** with an Animal-Record/Composition adapter (Section 4.1); the heading/boundary logic does not port (Evermore input is structured Composition data, not scraped HTML) |
-| `scrape.py` | 95 | Firecrawl crawl of foha.org into a local cache | **Delete** (Pet Data owns extraction) |
+| `parse.py` | 273 | Shelter-website markdown → `Profile` (sections, tags, facets, photos); rubric v1.1 added label-based heading detection and comment-boundary stripping, both specific to that website's layout | **Replace** with an Animal-Record/Composition adapter (Section 4.1); the heading/boundary logic does not port (Evermore input is structured Composition data, not scraped HTML) |
+| `scrape.py` | 95 | Firecrawl crawl of the shelter's website into a local cache | **Delete** (Pet Data owns extraction) |
 | `lexicons.py` | 92 | Social-word, gatekeeping, and absolute-claim phrase lists | Port as-is (domain data) |
 | `metrics.py` | 129 | Deterministic pass: social density, gatekeeping, brevity, photos; deterministic compliance flags | Port as-is (rubric v1.1: `section_completeness` and `missing_struggles` are judged now, not computed here, see 2.2) |
 | `judge.py` | 210 | LLM-as-judge pass for the four qualitative dimensions plus per-topic `topic_coverage` (rubric v1.1; drives `section_completeness`); run-N-average, spread, tag/body hard cap | Port; route the client through Cloudflare AI Gateway |
@@ -125,8 +125,8 @@ entry point `grade`. No network in tests; the judge is the only paid dependency 
   against the pydantic contract), unknown slug → 404, reserved `index` slug → 400, malformed
   slugs → 400, root serves HTML, missing index → 404.
 
-The parsing tests are FOHA-markdown-specific and mostly retire with `parse.py`; the scoring,
-record, and server tests port and are the regression floor for the port.
+The parsing tests are specific to the shelter website's layout and mostly retire with `parse.py`; the
+scoring, record, and server tests port and are the regression floor for the port.
 
 ---
 
