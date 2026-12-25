@@ -153,8 +153,10 @@ class Settings(BaseSettings):
     hybrid_keyword_weight: float = 0.5
     hybrid_rrf_k: int = 60
 
-    # Cache
-    cache_enabled: bool = True
+    # Answer cache, off by default (ADR 0040). Empty the semantic_cache table
+    # before switching it on: deleting a document does not clear it while the
+    # cache is off.
+    cache_enabled: bool = False
     cache_similarity_threshold: float = 0.95
 
     # Conversation

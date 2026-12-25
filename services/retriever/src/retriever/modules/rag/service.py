@@ -195,7 +195,7 @@ class RAGService:
         Pipeline:
         1. Input safety check (if safety_service)
         2. Embed query
-        3. Cache lookup (if semantic_cache)
+        3. Cache lookup (if semantic_cache and no conversation history)
         4. Retrieve chunks (hybrid or semantic-only)
         5. Build prompt with context
         5b. Re-screen stored conversation history (if safety_service)
@@ -203,7 +203,7 @@ class RAGService:
         7. Output moderation check (if safety_service)
         8. Hallucination check (if safety_service)
         9. Confidence scoring
-        10. Cache set (if high/medium confidence)
+        10. Cache set (if step 3 applied, and high/medium confidence)
         11. Return RAGResponse
 
         Args:
@@ -237,9 +237,13 @@ class RAGService:
         #    (new cache takes embedding, not text)
         query_embedding = await self._embeddings.embed(question)
 
-        # 3. Cache lookup (if enabled)
-        if self._cache is not None and self._tenant_id is not None:
-            cached: CachedAnswer | None = await self._cache.get(
+        # 3. Cache lookup (if enabled). A question that continues a conversation
+        #    takes its meaning from the turns before it, so it neither reads nor
+        #    writes the cache (ADR 0040). Decided here, before step 5b can drop
+        #    turns.
+        cache = None if conversation_history else self._cache
+        if cache is not None and self._tenant_id is not None:
+            cached: CachedAnswer | None = await cache.get(
                 query_embedding, self._tenant_id
             )
             if cached is not None:
@@ -311,7 +315,6 @@ class RAGService:
         #     the generation call (see _screen_history). Only the newest
         #     question is screened at input; prior turns would otherwise be
         #     appended verbatim on every turn, recirculating unscreened content.
-        #     Placed after the cache lookup so a cache hit skips this work.
         if self._safety is not None and conversation_history:
             conversation_history = await self._screen_history(conversation_history)
 
@@ -462,12 +465,12 @@ class RAGService:
 
         # 10. Cache set (only high/medium confidence answers with context)
         if (
-            self._cache is not None
+            cache is not None
             and self._tenant_id is not None
             and chunks_used
             and not confidence.needs_review
         ):
-            await self._cache.set(
+            await cache.set(
                 query=question,
                 query_embedding=query_embedding,
                 answer=answer,

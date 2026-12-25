@@ -13,7 +13,7 @@ Retriever is the RAG module in the Evermore monorepo. See `CLAUDE.md` for archit
 - **Hybrid Search** — Combines semantic understanding with keyword matching for better retrieval
 - **Content Safety** — Built-in moderation and hallucination detection
 - **User Authentication** — Secure login system with JWT tokens
-- **Semantic Caching** — Faster responses for similar questions
+- **Semantic Caching** — Optional reuse of answers to similar stand-alone questions; off by default (`CACHE_ENABLED`)
 - **Rate Limiting** — Prevent abuse with configurable request limits
 
 ## Quick Start

@@ -120,7 +120,7 @@ retriever/
 ├── main.py                 # FastAPI app, /health, CORS
 ├── models/                 # SQLAlchemy 2.0 async: User, Message, Document
 ├── infrastructure/
-│   ├── cache/              # PgSemanticCache (pgvector cosine similarity)
+│   ├── cache/              # PgSemanticCache (pgvector cosine similarity); off by default, skips questions with history (ADR 0040)
 │   ├── database/           # async session factory
 │   ├── embeddings/         # OpenAIEmbeddingProvider (via LLM gateway)
 │   ├── llm/                # OpenAICompatProvider + FallbackLLMProvider (via LLM gateway)
