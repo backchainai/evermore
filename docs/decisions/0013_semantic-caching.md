@@ -1,18 +1,20 @@
 ---
 adr: 13
 title: "013: Semantic Caching"
-status: accepted
+status: superseded
 date: 2024-12-18
 tags:
   - caching
   - performance
   - rag
 supersedes: null
-superseded_by: null
+superseded_by: docs/decisions/0040_retriever-cache-off-by-default.md
 related: [2, 5, 16]
 ---
 
 # 013: Semantic Caching
+
+Superseded by [0040](0040_retriever-cache-off-by-default.md).
 
 > Migrated from retriever/decisions/013-semantic-caching.md (originally #013, 2024-12-18).
 
