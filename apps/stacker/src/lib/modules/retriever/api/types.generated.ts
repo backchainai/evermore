@@ -174,11 +174,6 @@ export interface components {
             /** Confidence Score */
             confidence_score: number;
         };
-        /** Body_upload_document_api_v1_documents_upload_post */
-        Body_upload_document_api_v1_documents_upload_post: {
-            /** File */
-            file: string;
-        };
         /**
          * ChunkWithScore
          * @description A retrieved chunk with its similarity score.
@@ -425,7 +420,10 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_upload_document_api_v1_documents_upload_post"];
+                "multipart/form-data": {
+                    /** File */
+                    file: string;
+                };
             };
         };
         responses: {

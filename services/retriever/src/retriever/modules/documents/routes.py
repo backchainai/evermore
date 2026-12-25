@@ -6,10 +6,14 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated
+from collections.abc import AsyncGenerator
+from typing import Annotated, Any
 
 import structlog
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
+from starlette.datastructures import UploadFile
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from retriever.infrastructure.database.session import _get_factory
 from retriever.models.user import DEFAULT_TENANT_ID
@@ -31,6 +35,8 @@ from retriever.modules.documents.services import DocumentService
 logger = structlog.get_logger(__name__)
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
+
+UPLOAD_PATH = f"{router.prefix}/upload"
 
 
 def _get_document_repository() -> DocumentRepository:
@@ -86,9 +92,85 @@ def get_document_service_dependency() -> DocumentService:
     return _service_instance
 
 
-@router.post("/upload", response_model=DocumentUploadResponse, status_code=201)
+# upload_document takes its file from a dependency, so FastAPI cannot see the
+# form. This describes it for the OpenAPI spec the portal's types come from.
+_UPLOAD_OPENAPI: dict[str, Any] = {
+    "requestBody": {
+        "required": True,
+        "content": {
+            "multipart/form-data": {
+                "schema": {
+                    "type": "object",
+                    "required": ["file"],
+                    "properties": {
+                        "file": {
+                            "type": "string",
+                            "title": "File",
+                            "contentMediaType": "application/octet-stream",
+                        }
+                    },
+                }
+            }
+        },
+    },
+    "responses": {
+        "422": {
+            "description": "Validation Error",
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/HTTPValidationError"}
+                }
+            },
+        }
+    },
+}
+
+
+async def _uploaded_file(
+    request: Request,
+    _admin: Annotated[AuthUser, Depends(require_admin)],
+) -> AsyncGenerator[UploadFile]:
+    """Read the uploaded file, once the caller is known to be an admin.
+
+    Take the file from this dependency, not a route parameter, so the checks
+    keep their order: access, size, content. A form that cannot be read is a 400.
+    """
+    try:
+        form = await request.form()
+    except StarletteHTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="There was an error parsing the body",
+        ) from exc
+
+    try:
+        file = form.get("file")
+        if not isinstance(file, UploadFile):
+            raise RequestValidationError(
+                [
+                    {
+                        "type": "missing",
+                        "loc": ("body", "file"),
+                        "msg": "Field required",
+                        "input": None,
+                    }
+                ]
+            )
+        yield file
+    finally:
+        await form.close()
+
+
+@router.post(
+    "/upload",
+    response_model=DocumentUploadResponse,
+    status_code=201,
+    openapi_extra=_UPLOAD_OPENAPI,
+)
 async def upload_document(
-    file: UploadFile,
+    file: Annotated[UploadFile, Depends(_uploaded_file)],
     admin: Annotated[AuthUser, Depends(require_admin)],
     service: Annotated[DocumentService, Depends(get_document_service_dependency)],
 ) -> DocumentUploadResponse:
