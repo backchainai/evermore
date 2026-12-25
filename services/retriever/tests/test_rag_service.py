@@ -378,6 +378,52 @@ class TestAskWithCache:
         mock_llm.complete.assert_awaited_once()
         mock_cache.set.assert_not_awaited()
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("history_passes_screening", [True, False])
+    async def test_ask_with_history_skips_cache(
+        self,
+        mock_session_factory: MagicMock,
+        mock_llm: AsyncMock,
+        mock_embeddings: AsyncMock,
+        mock_vector_store: AsyncMock,
+        mock_processor: MagicMock,
+        mock_cache: AsyncMock,
+        mock_safety: MagicMock,
+        mock_confidence_scorer: MagicMock,
+        history_passes_screening: bool,
+    ) -> None:
+        """A question that continues a conversation neither reads nor writes the
+        cache, including when screening drops every earlier turn."""
+        mock_cache.get = AsyncMock(
+            return_value={"answer": "Cached answer.", "sources": []}
+        )
+        mock_safety.check_input = AsyncMock(
+            side_effect=lambda text: (
+                SafetyCheckResult.passed()
+                if history_passes_screening or text != "Earlier turn"
+                else SafetyCheckResult.failed_injection("x")
+            )
+        )
+        service = _build_service(
+            mock_session_factory,
+            mock_llm,
+            mock_embeddings,
+            mock_vector_store,
+            mock_processor,
+            cache=mock_cache,
+            safety=mock_safety,
+            confidence_scorer=mock_confidence_scorer,
+        )
+
+        response = await service.ask(
+            "What about weekends?",
+            conversation_history=[{"role": "user", "content": "Earlier turn"}],
+        )
+
+        assert response.answer == "The shelter opens at 9am."
+        mock_cache.get.assert_not_awaited()
+        mock_cache.set.assert_not_awaited()
+
 
 # ---------------------------------------------------------------------------
 # Tests: ask() safety
