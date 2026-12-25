@@ -69,6 +69,22 @@ def test_fallback_llm_model_default() -> None:
     assert settings.fallback_llm_model == "anthropic/claude-haiku-4-5"
 
 
+def test_cache_is_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The answer cache is off when nothing sets it."""
+    monkeypatch.delenv("CACHE_ENABLED", raising=False)
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert settings.cache_enabled is False
+
+
+def test_cache_enabled_env_var_switches_cache_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """CACHE_ENABLED=true switches the answer cache on."""
+    monkeypatch.setenv("CACHE_ENABLED", "true")
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert settings.cache_enabled is True
+
+
 def test_get_settings_returns_cached_instance() -> None:
     """get_settings returns the same instance on repeated calls."""
     get_settings.cache_clear()

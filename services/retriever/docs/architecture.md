@@ -141,7 +141,7 @@ module_name/
 | LLM Gateway | `llm_gateway_base_url`: `LLM_GATEWAY_URL` override, else derive the Cloudflare URL from `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_GATEWAY_ID`; gateway required, raises `ValueError` when neither is set |
 | Observability | Auto-selected OTel exporter: GCP Cloud Trace → OTLP/gRPC (Jaeger) → Console → no-op |
 | Vector DB | PgVectorStore with HNSW cosine index + GIN full-text for hybrid retrieval |
-| Semantic Cache | PgSemanticCache using pgvector cosine similarity for query deduplication |
+| Semantic Cache | PgSemanticCache using pgvector cosine similarity for query deduplication. Off by default (`CACHE_ENABLED`); a question with conversation history neither reads nor writes it (ADR 0040) |
 | Auth | RS256 JWKS validation via PyJWT; admin from `app_metadata.is_admin` |
 
 ### Configuration

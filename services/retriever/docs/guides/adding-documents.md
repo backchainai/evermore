@@ -164,10 +164,7 @@ Documents are split into chunks using Docling's `HybridChunker`:
 ### Outdated information in answers?
 
 1. Verify you reindexed after updating document
-2. Clear semantic cache if enabled:
-   ```bash
-   curl -X POST /admin/cache/clear
-   ```
+2. If the answer cache is switched on (`CACHE_ENABLED`, off by default), delete the old document before uploading the new one: deleting a document clears the cache
 
 ### Chunks seem poorly split?
 

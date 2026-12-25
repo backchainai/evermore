@@ -68,7 +68,7 @@ One line per record: number, slug, status (the `status` frontmatter of each file
 - 0010 resilience-patterns: accepted
 - 0011 development-environment: accepted
 - 0012 rate-limiting: accepted
-- 0013 semantic-caching: accepted
+- 0013 semantic-caching: superseded (by ADR 0040)
 - 0014 hallucination-detection: accepted
 - 0015 prompt-injection-defense: accepted
 - 0016 hybrid-retrieval: accepted
@@ -95,3 +95,4 @@ One line per record: number, slug, status (the `status` frontmatter of each file
 - 0037 hosted-only-execution: accepted
 - 0038 engagement-collector-scheduled-worker: accepted
 - 0039 adopt-daedalus-sdlc: accepted (builds on ADR 0023)
+- 0040 retriever-cache-off-by-default: accepted (supersedes ADR 0013)
