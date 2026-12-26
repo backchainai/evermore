@@ -12,10 +12,12 @@ from sqlalchemy import pool
 # Load .env from the service root (services/retriever/.env), matching config.py
 _env_file = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(_env_file)
-from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.engine import URL, Connection, make_url
+from sqlalchemy.exc import ArgumentError
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
+from alembic.util import CommandError
 
 # Import all models so autogenerate detects them.
 from retriever.models.base import Base
@@ -33,12 +35,15 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
-def _async_db_url() -> str:
+def _async_db_url() -> URL:
     """Build asyncpg URL from DATABASE_URL env var or alembic.ini."""
     raw = os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url", "")
     url = re.sub(r"^postgres(ql)?(\+\w+)?://", "postgresql+asyncpg://", raw)
     url = re.sub(r"[?&]sslmode=\w+", "", url)
-    return url.rstrip("?")
+    try:
+        return make_url(url.rstrip("?"))
+    except (ArgumentError, ValueError):
+        raise CommandError("The database URL is not valid.") from None
 
 
 def run_migrations_offline() -> None:
@@ -60,13 +65,7 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    cfg = context.config
-    cfg.set_main_option("sqlalchemy.url", _async_db_url())
-    connectable = async_engine_from_config(
-        cfg.get_section(cfg.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    connectable = create_async_engine(_async_db_url(), poolclass=pool.NullPool)
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()

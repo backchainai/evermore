@@ -9,10 +9,12 @@ import asyncio
 from logging.config import fileConfig
 
 from sqlalchemy import pool
-from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.engine import URL, Connection, make_url
+from sqlalchemy.exc import ArgumentError
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
+from alembic.util import CommandError
 from petdata.config import get_settings
 from petdata.models.base import Base, _async_url
 
@@ -27,9 +29,13 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
-def _async_db_url() -> str:
+def _async_db_url() -> URL:
     """Resolve the asyncpg database URL from petdata settings."""
-    return _async_url(get_settings().database_url.get_secret_value())
+    url = _async_url(get_settings().database_url.get_secret_value())
+    try:
+        return make_url(url)
+    except (ArgumentError, ValueError):
+        raise CommandError("The database URL is not valid.") from None
 
 
 def run_migrations_offline() -> None:
@@ -51,13 +57,7 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    cfg = context.config
-    cfg.set_main_option("sqlalchemy.url", _async_db_url())
-    connectable = async_engine_from_config(
-        cfg.get_section(cfg.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    connectable = create_async_engine(_async_db_url(), poolclass=pool.NullPool)
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()

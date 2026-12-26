@@ -19,6 +19,11 @@ from petdata.modules.web.routes import router as web_router
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
 
+# One traceback format, whichever packages are installed.
+structlog.dev.ConsoleRenderer.get_active().exception_formatter = (
+    structlog.dev.plain_traceback
+)
+
 logger = structlog.get_logger(__name__)
 
 _VERSION = "1.1.0"
