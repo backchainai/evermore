@@ -42,7 +42,7 @@ Browser              stacker (SvelteKit SSR)         module backend          Sup
 
 ## Stacker side
 
-- `hooks.server.ts` — calls `getUser()` (server-verified) on every request, attaches `safeGetSession` helper to `event.locals`.
+- `hooks.server.ts` — answers an address it cannot decode with a plain `400`; on every other request, attaches the `safeGetSession` helper to `event.locals` and, when there is a session, verifies the user with `getUser()`.
 - `src/routes/app/+layout.server.ts` — gates all `/app/*` routes; redirects to `/login` if no session; loads subscription list.
 - `src/lib/api/base-client.ts` (`BaseApiClient`) — abstracts JWT-bearing HTTP calls; every module's API client extends this.
 - `src/lib/server/supabase.ts` — server-side Supabase client factory.

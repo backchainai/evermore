@@ -2,6 +2,17 @@ import { type Handle, redirect } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
 import { createSupabaseServerClient } from '$lib/server/supabase';
 
+// SvelteKit runs these hooks even when it cannot decode the address, and in that case
+// does not handle a redirect thrown from one. This replies before `authGuard` can throw.
+const rejectMalformedAddress: Handle = ({ event, resolve }) => {
+	try {
+		decodeURI(event.url.pathname);
+	} catch {
+		return new Response('Malformed URI', { status: 400 });
+	}
+	return resolve(event);
+};
+
 const supabaseHandle: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createSupabaseServerClient(event.cookies);
 
@@ -81,4 +92,9 @@ const securityHeaders: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
-export const handle: Handle = sequence(supabaseHandle, authGuard, securityHeaders);
+export const handle: Handle = sequence(
+	securityHeaders,
+	rejectMalformedAddress,
+	supabaseHandle,
+	authGuard
+);
