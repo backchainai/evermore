@@ -208,7 +208,7 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: services/retriever/uv.lock
-      - run: uv sync
+      - run: uv sync --no-dev
       # The Worker entry (worker/index.ts) imports @cloudflare/containers from the
       # Worker's isolated npm project (worker/package.json). wrangler's esbuild
       # bundler resolves it from worker/node_modules, so install those deps before
@@ -229,7 +229,7 @@ jobs:
         if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
         env:
           DATABASE_URL: ${{ secrets.RETRIEVER_DATABASE_URL }}
-        run: uv run alembic upgrade head
+        run: uv run --no-dev alembic upgrade head
       # Production cutover on merge to main or manual dispatch: builds the
       # container image from the Dockerfile and deploys the Worker + Container,
       # shifting traffic.
@@ -268,7 +268,7 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: services/petdata/uv.lock
-      - run: uv sync --extra dev
+      - run: uv sync
       # The Worker entry (worker/index.ts) imports @cloudflare/containers from the
       # Worker's isolated npm project (worker/package.json). wrangler's esbuild
       # bundler resolves it from worker/node_modules, so install those deps before
