@@ -51,11 +51,14 @@ describe('an address with invalid percent-encoding', () => {
 });
 
 describe('a valid address', () => {
-	it.each(['/', '/login', '/caf%C3%A9', '/100%25', '/%25ff'])('is served: %s', async (path) => {
-		const response = await visit(path);
-		expect(response.status).toBe(200);
-		expect(response.headers.get('x-content-type-options')).toBe('nosniff');
-	});
+	it.each(['/', '/login', '/caf%C3%A9', '/100%25', '/%25ff', '/login?next=%ff'])(
+		'is served: %s',
+		async (path) => {
+			const response = await visit(path);
+			expect(response.status).toBe(200);
+			expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+		}
+	);
 
 	it.each(['/app', '/app/caf%C3%A9', '/app/%25ff'])(
 		'under /app redirects to sign-in when signed out: %s',

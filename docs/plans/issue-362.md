@@ -29,7 +29,7 @@ Implements `docs/specs/issue-362.md`: the portal answers an address it cannot de
 
 ## Tests
 
-- Unit, run in CI: five malformed addresses signed out and one signed in get the 400 reply; five valid addresses are served with a hardening header; three valid addresses under `/app` redirect to `/login` when signed out; `/app` is served when signed in.
+- Unit, run in CI: five malformed addresses signed out and one signed in get the 400 reply; six valid addresses, one with an invalid sequence in its query string, are served with a hardening header; three valid addresses under `/app` redirect to `/login` when signed out; `/app` is served when signed in.
 - Browser suite, not run in CI: three malformed addresses get the 400 reply from a running build.
 
 No existing test changes.
@@ -38,7 +38,7 @@ No existing test changes.
 
 Before the push:
 
-- `make check` exits 0, with 34 portal unit tests passed, up from 19.
+- `make check` exits 0, with 35 portal unit tests passed, up from 19.
 - `make verify` exits 0, including the petdata database tests, the generated types, and the production build.
 - `npm run test:e2e` passes all 15 browser tests, up from 12.
 - The same requests to a build of `origin/main` and a build of this branch, in Cloudflare's local runtime, differ only for malformed addresses.
