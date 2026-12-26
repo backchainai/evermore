@@ -38,6 +38,6 @@ date: 2026-12-26
 - Requirements 1 and 2: a new test in each service runs an upgrade with a URL-encoded password and checks the password the driver receives.
 - Requirement 3: a new test in each service runs an upgrade with a URL whose port is not a number and checks the message.
 - Requirement 4: a new petdata test makes the health check fail and checks the logged traceback. Development installs include rich, so the test covers the case that differs today. A run in an environment without it covers the other.
-- Requirement 5: a startup line is byte-identical before and after the change.
+- Requirement 5: a startup line is identical before and after the change, apart from the timestamp.
 - Requirement 6: each migration step runs in an environment synced as the deploy job syncs it.
 - All: `make check` and `make verify` exit 0.
