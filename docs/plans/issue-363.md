@@ -30,7 +30,7 @@ Implements `docs/specs/issue-363.md`: migrations build their engine directly fro
 
 1. Add the three test files. Every new test fails on the current code. Commit the tests.
 2. Change the service code, then commit once `make check` exits 0.
-   - In both `env.py` files, `_async_db_url()` returns `make_url(...)`. On `ArgumentError` or `ValueError` it raises Alembic's `CommandError("The database URL is not valid.")` `from None`. `run_async_migrations()` passes the result to `create_async_engine(..., poolclass=pool.NullPool)`.
+   - In both `env.py` files, `_async_db_url()` returns `make_url(...)`. On `ArgumentError`, `ValueError`, or a second `@` in the URL it raises Alembic's `CommandError("The database URL is not valid.")` `from None`. `run_async_migrations()` passes the result to `create_async_engine(..., poolclass=pool.NullPool)`.
    - In `petdata/main.py`, at module level, set `structlog.dev.ConsoleRenderer.get_active().exception_formatter = structlog.dev.plain_traceback`.
    - Raise petdata's structlog minimum to 25.5.0 and run `uv lock`. No locked version changes.
 3. In `deploy.yml`, the retriever job runs `uv sync --no-dev` and `uv run --no-dev alembic upgrade head`, and the petdata job runs `uv sync`. Update the retriever deployment guide to match. Commit once `make check` exits 0.
@@ -39,7 +39,7 @@ Implements `docs/specs/issue-363.md`: migrations build their engine directly fro
 
 - `test_migration_env.py`, in each service, starts `alembic upgrade head` in process. The tests are plain functions, because `env.py` calls `asyncio.run`. Both build the Alembic `Config` without an ini file, so `fileConfig` does not change logging for the rest of the suite. The retriever tests also replace `load_dotenv`, so a developer's `.env` does not reach other tests.
   - One test uses a URL-encoded password. A stand-in for `asyncpg.connect` records its arguments and raises a test-only error, so the upgrade stops there and needs no database. The test checks that the driver received the decoded password.
-  - One test, over a URL whose port is not a number and a string that is not a URL, checks the message.
+  - One test, over a URL whose port is not a number, one with an unencoded `@` in the password, and a string that is not a URL, checks the message.
 - `test_logging.py` patches `petdata.main._get_factory` to raise, calls the health check, and reads the entry with `capsys`. The entry ends in the plain Python traceback.
 - Existing tests do not change. `test_alembic.py` covers a real upgrade and downgrade in `make verify`.
 

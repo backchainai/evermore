@@ -46,7 +46,11 @@ def test_url_encoded_password_reaches_driver_decoded(
 
 @pytest.mark.parametrize(
     "database_url",
-    ["postgresql://app:secret@localhost:port/example", "not a url"],
+    [
+        "postgresql://app:secret@localhost:port/example",
+        "postgresql://app:pa@ss@localhost:5432/example",
+        "not a url",
+    ],
 )
 def test_unparseable_url_stops_with_message(
     monkeypatch: pytest.MonkeyPatch, database_url: str

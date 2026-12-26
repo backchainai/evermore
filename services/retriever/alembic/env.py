@@ -41,6 +41,9 @@ def _async_db_url() -> URL:
     url = re.sub(r"^postgres(ql)?(\+\w+)?://", "postgresql+asyncpg://", raw)
     url = re.sub(r"[?&]sslmode=\w+", "", url)
     try:
+        # A second @ means an unencoded character, so the host would be wrong.
+        if url.count("@") > 1:
+            raise ValueError
         return make_url(url.rstrip("?"))
     except (ArgumentError, ValueError):
         raise CommandError("The database URL is not valid.") from None

@@ -33,6 +33,9 @@ def _async_db_url() -> URL:
     """Resolve the asyncpg database URL from petdata settings."""
     url = _async_url(get_settings().database_url.get_secret_value())
     try:
+        # A second @ means an unencoded character, so the host would be wrong.
+        if url.count("@") > 1:
+            raise ValueError
         return make_url(url)
     except (ArgumentError, ValueError):
         raise CommandError("The database URL is not valid.") from None

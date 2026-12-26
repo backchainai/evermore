@@ -10,7 +10,7 @@ date: 2026-12-26
 
 1. Both `alembic/env.py` files build the engine directly from the service's database URL.
 2. A migration connects with the decoded form of a URL-encoded password.
-3. A database URL that cannot be parsed stops the migration with the message "The database URL is not valid."
+3. A database URL that cannot be parsed, or that contains more than one `@`, stops the migration with the message "The database URL is not valid."
 4. Petdata logs an error with the plain Python traceback, whichever packages are installed.
 5. Petdata's other log lines keep their current format.
 6. The retriever and petdata deploy jobs install and run without development packages.
@@ -36,7 +36,7 @@ date: 2026-12-26
 ## Acceptance tests
 
 - Requirements 1 and 2: a new test in each service runs an upgrade with a URL-encoded password and checks the password the driver receives.
-- Requirement 3: a new test in each service runs an upgrade with a URL whose port is not a number and checks the message.
+- Requirement 3: a new test in each service runs an upgrade with a URL whose port is not a number, one with an unencoded `@` in the password, and a string that is not a URL, and checks the message.
 - Requirement 4: a new petdata test makes the health check fail and checks the logged traceback. Development installs include rich, so the test covers the case that differs today. A run in an environment without it covers the other.
 - Requirement 5: a startup line is identical before and after the change, apart from the timestamp.
 - Requirement 6: each migration step runs in an environment synced as the deploy job syncs it.
