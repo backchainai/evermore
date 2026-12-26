@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from fastapi.testclient import TestClient
 
 
-def test_error_is_logged_with_plain_traceback(
+def test_health_db_failure_logs_plain_traceback(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],

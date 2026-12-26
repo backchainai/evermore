@@ -25,7 +25,7 @@ def _upgrade(monkeypatch: pytest.MonkeyPatch, database_url: str) -> None:
     command.upgrade(config, "head")
 
 
-def test_url_encoded_password_reaches_driver_decoded(
+def test_upgrade_url_encoded_password_reaches_driver_decoded(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     received: dict[str, Any] = {}
@@ -46,7 +46,7 @@ def test_url_encoded_password_reaches_driver_decoded(
     "database_url",
     ["postgresql://app:secret@localhost:port/example", "not a url"],
 )
-def test_unparseable_url_stops_with_message(
+def test_upgrade_unparseable_url_stops_with_message(
     monkeypatch: pytest.MonkeyPatch, database_url: str
 ) -> None:
     with pytest.raises(CommandError) as error:
