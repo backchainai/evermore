@@ -143,8 +143,8 @@ issue #111).
   `preflight` job detects `CLOUDFLARE_API_TOKEN` and exposes the result. When
   absent, all deploy jobs skip.
 - **Production cutover (push to main).** The `deploy-retriever` job runs
-  `uv sync`, then a **gated Alembic migration** against Supabase
-  (`uv run alembic upgrade head`, using `RETRIEVER_DATABASE_URL`). The migration
+  `uv sync --no-dev`, then a **gated Alembic migration** against Supabase
+  (`uv run --no-dev alembic upgrade head`, using `RETRIEVER_DATABASE_URL`). The migration
   must succeed before the new revision takes traffic: a failure fails the job,
   so the `wrangler deploy` step never runs and production keeps the old
   revision. On success, `cloudflare/wrangler-action` runs `deploy`, building the
