@@ -297,16 +297,16 @@ Decided [operator]: get away from it.
 | Chat: document parsing (a heavy Python container) | AI Search's own indexing |
 | Chat: message history | The chat Agent's own storage |
 
-**Decided [operator]: shut it down now.** The two options considered:
+**Decided [operator]: shut it down now, with no export; nothing in it is needed, including the existing chat data.** The two options considered:
 
 | Option | For | Against |
 |---|---|---|
 | **A. Shut the prototype's database now, rebuild chat later (chosen)** | Stops the cost immediately; nobody but the operator uses it [operator] | The live prototype stops working until rebuilt |
 | B. Keep it running until chat is rebuilt | Prototype stays demonstrable | Keeps paying through the whole migration |
 
-Steps, in this order. None has been taken yet; the deletion is irreversible and is done by the operator or on the operator's explicit go-ahead.
+Steps, in this order. Status on 2026-12-28: step 2 is in a pull request (evermore#369); the deletion in step 4 is irreversible. The account holds three database projects for the prototype (auth, core, petdata) [live].
 
-1. Export the database once and keep the file. It is the only way back for move 9.
+1. No export [operator]. Move 9 therefore has no way back to the old chat data, by choice.
 2. Stop the deploy workflow from touching it: today every backend deploy runs database migrations against it first [code], so deploys would fail once it is gone. Disable the two backend deploy jobs.
 3. Take down or leave idle the two container services and the portal's login, which stop working without it [code, live].
 4. Delete the database project and remove its secrets from the Workers [live] and from the repository's deploy secrets.
@@ -351,7 +351,7 @@ Every product in Cloudflare's developer catalog that could apply, and the decisi
 
 Decided [operator]: Evermore uses the `backchain.app` domain. A shelter's identity is a stable address such as `foo.backchain.app`, and that address maps to a deployment, the way Cloudflare gives each deployment its own immutable address and lets a stable name point at one.
 
-**How this plan reads that** (confirm, Q1):
+**How this plan reads that** (confirmed by the operator):
 
 - Every build of Evermore is an immutable deployment with its own address.
 - Each shelter's address is an alias that points at exactly one deployment.
@@ -424,7 +424,7 @@ Principle: every move has a shadow period on the same inputs, a single switch, a
 | 6 | **Field Notes module** | Same Google credential; U8 answered | Row counts and per-dog note counts match | As move 3 | As move 3 |
 | 7 | **Listings module** | Firecrawl over HTTP; E8 passed for the kept session | Same matches and links; a forced "login page" test stops without logging in | As move 3 | Mac upload for partner stats; as move 3 for the rest |
 | 8 | **Hosted build** | Moves 3-7 exporting; Python derivation in a Container started by a Workflow | A week of hosted builds matching Mac builds | Stop running the refresh on the Mac | Run it again |
-| 9 | **Chat on AI Search** | E15; one search instance per shelter; an Agent for the conversation | The same test questions return answers citing the same documents | Portal points at the new chat | The exported database file, if option A in 3.8 was taken |
+| 9 | **Chat on AI Search** | E15; one search instance per shelter; an Agent for the conversation | Test questions return answers citing the right documents | Portal points at the new chat | None needed; nothing precedes it |
 | 10 | Retire the compatibility exports | Apps read module interfaces directly | Tests | Per module | Re-enable the export |
 
 Notes:
@@ -524,15 +524,14 @@ Each under a day; none touches the live artifact or runs a real pull.
 | Shelter addresses under `backchain.app`, each mapped to a deployment | Operator | Not expected |
 | One set of Workers per shelter | Plan | Dozens of shelters, or deploy time becomes a burden |
 | Rubric, weights, and judge prompt owned by the operator | Operator | "For now"; revisit when a second shelter asks |
-| Shut the prototype's database now | Operator | Not reversible once done; the export is the way back |
+| Shut the prototype's database now, without an export | Operator | Not reversible once done |
 | Workflows for the judge and reader, Agents for chat | Plan | The judge becomes interactive |
 | Python kept in a Container | Plan | E10 succeeds |
 | Copy worklist documents unchanged | Plan | Never during the move |
 
 ### 7.4 Questions for the operator
 
-- **Q1.** Is section 3.10's reading right: each shelter's address points at one deployment, and shelters can be on different versions?
-- **Q2.** What is the first shelter's address name?
+- **Q1.** One environment per shelter would put each shelter's address name in this public repository's deploy configuration. Keep shelter environments in a private configuration, or accept address names as public?
 
 ### 7.5 Remaining unknowns
 
@@ -558,4 +557,3 @@ Each under a day; none touches the live artifact or runs a real pull.
 | U18 | Whether the worklist changed since the last local backup (live 38, backup 37) | Nothing; the final copy is taken at the freeze |
 | U19 | The second shelter's systems | Nothing now |
 | U20 | The account's limit on the number of Workers, and deploy time for one shelter's full set | How far option A in 3.10 scales |
-| U21 | Whether the prototype's database holds anything worth keeping beyond the export | Nothing; the export is taken regardless |
