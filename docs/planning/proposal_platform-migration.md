@@ -12,6 +12,9 @@ Version 2, 2026-12-28. Evidence tags: **[code]** read in a repository, **[data]*
 - Firecrawl is a valid tool where it fits better; Cloudflare is the bias, not a rule.
 - Leaving the outside Postgres service is now part of the plan.
 - Each component names the Cloudflare product considered first (section 3.9).
+- Each shelter has its own address under `backchain.app`, and that address maps to a deployment (section 3.10).
+- The rubric, its weights, and the judge prompt are the operator's for every shelter, for now.
+- The prototype's outside database is to be shut down now, not kept until chat is rebuilt.
 
 ## 1. Summary
 
@@ -19,7 +22,7 @@ Version 2, 2026-12-28. Evidence tags: **[code]** read in a repository, **[data]*
 
 **Evermore today** is a running prototype: a portal on Cloudflare Pages, two Python services on Cloudflare Containers, an outside Postgres service for data and login, one hard-coded tenant, no shelters, roles, or admin screen, and no code that pulls ShelterLuv [code, live]. Only the operator uses it, and it is still in design [operator]. Nothing in it needs preserving.
 
-**Where to go.** Workers behind Cloudflare Access, signing in with each shelter's Google Workspace. Membership of the shelter's Google groups (for example "Evermore Profile Writers", "Evermore Admins") sets each person's role; Evermore holds only a group-to-role mapping per shelter. Each outside system sits behind one integration module that checks cheaply whether anything changed before it pulls. AI jobs run on Cloudflare's AI layer with models and effort set by the operator. Each shelter gets its own D1 database, R2 bucket, and search instance. The outside Postgres service goes away.
+**Where to go.** Workers behind Cloudflare Access, signing in with each shelter's Google Workspace. Membership of the shelter's Google groups (for example "Evermore Profile Writers", "Evermore Admins") sets each person's role; Evermore holds only a group-to-role mapping per shelter. Each outside system sits behind one integration module that checks cheaply whether anything changed before it pulls. AI jobs run on Cloudflare's AI layer with models and effort set by the operator. Each shelter gets its own address under `backchain.app`, its own deployment, and its own D1 database, R2 bucket, and search instance. The outside Postgres service goes away, starting now.
 
 **Order.** Foundation, Analytics, Profile Writing with its state, then one integration module at a time starting with Pet Data, then the hosted build that retires the Mac, then the chat feature rebuilt on Cloudflare AI Search. Until its module ships, each source keeps being pulled on the Mac.
 
@@ -95,7 +98,7 @@ All [code]. ShelterLuv allows about 300 calls a minute per key (measured, not pu
 
 Several are duplicated between Python and the page's JavaScript [code]; each gets one home.
 
-**Not per shelter** [operator]: models and effort. This plan also treats the rubric, its weights, and the judge prompt as the operator's, since they define the application's quality; see question Q1.
+**Not per shelter** [operator]: models, effort, the rubric, its weights, and the judge prompt. They define the application's quality and belong to the operator for every shelter, for now. Program messages and boilerplate lists stay per shelter.
 
 ### 2.6 Evermore's real state
 
@@ -118,8 +121,9 @@ Several are duplicated between Python and the page's JavaScript [code]; each get
 
 | Service | Responsibility | Built on |
 |---|---|---|
-| **Front door** | The only Worker on the public address. Confirms the Access sign-in, reads the person's Google groups, resolves shelter and roles, then calls the right service | Worker (no static assets), KV |
-| **Core** | Shelters, group-to-role mappings, per-shelter settings, admin panel, audit log | Worker, Core D1 |
+| **Front door** | The only Worker on a shelter's public address. Confirms the Access sign-in, reads the person's Google groups, resolves roles, then calls the right service | Worker (no static assets), KV |
+| **Core** | Group-to-role mapping, shelter settings, admin panel, audit log | Worker, shelter D1 |
+| **Operator registry** | Which shelters exist, their addresses, and the version each runs | A small global D1, operator only |
 | **Pet Data** | ShelterLuv: animals, stays, events, descriptions, photos | Worker, Workflows, shelter D1, R2 |
 | **Web Analytics** | Google Analytics and Search Console page-day rows | Worker, Workflows, shelter D1 |
 | **Website** | Public profile pages from the shelter's site | Worker, Workflows, shelter D1 |
@@ -138,7 +142,7 @@ Rules for every integration module:
 - Only today's systems are built. The read interface is the room left for others.
 - During the migration it also writes an export in today's file shape to R2, so the existing pipeline reads it unchanged.
 
-**Why a front door.** A Worker that serves static assets, and any Worker reached through a service binding, does not receive the Access identity [docs]. So one Worker without assets sits in front, confirms identity once, and passes the resolved person, shelter, and roles to the services as an explicit argument. Services trust only that argument.
+**Why a front door.** A Worker that serves static assets, and any Worker reached through a service binding, does not receive the Access identity [docs]. So one Worker without assets sits in front, confirms identity once, and passes the resolved person and roles to the services as an explicit argument. Services trust only that argument. The shelter is never looked up: it is fixed by which deployment the address points at (3.10).
 
 ### 3.2 Sign-in and roles
 
@@ -150,7 +154,7 @@ Decided [operator]: Google groups dictate identity and roles.
 2. The shelter creates its groups in Google. Suggested names: "Evermore Admins", "Evermore Profile Writers", "Evermore Analytics".
 3. The Access policy admits only members of a mapped group from that shelter's provider; Access supports a Google-group rule directly [docs]. People outside those groups never reach Evermore and never take a seat.
 4. On each request the front door reads the person's groups through Access's identity lookup, not the sign-in token, which drops groups when they are large [docs]. It caches the result briefly in KV.
-5. Core turns groups into roles using the shelter's mapping. A person in several groups gets the union.
+5. The shelter's mapping turns groups into roles. A person in several groups gets the union.
 
 **Roles, first version**
 
@@ -256,7 +260,8 @@ Not stated in Firecrawl's docs and to be settled first (E8): how long a saved pr
 
 | Kind | Store | Notes |
 |---|---|---|
-| Shelters, group mappings, settings, audit | One global Core D1 | Small |
+| Group mapping, settings, audit | The shelter's own D1 | Small |
+| Operator registry of shelters, addresses, versions | One small global D1 | Operator only |
 | Each shelter's module tables | One D1 database per shelter, tables prefixed by module | Largest table 57,376 rows [data]; D1 is designed for a database per tenant, 10 GB each [docs] |
 | Photos, contact sheets, raw snapshots, derived datasets | One R2 bucket per shelter | Replaces base64 photos in the page |
 | Documents for chat | One AI Search instance per shelter, created at runtime | Cloudflare's recommended per-tenant pattern [docs] |
@@ -264,9 +269,9 @@ Not stated in Firecrawl's docs and to be settled first (E8): how long a saved pr
 | Secrets | Secrets Store for shared ones; Worker secrets per shelter | Secrets Store is open beta, 100 secrets per account [docs] |
 | Backups | D1 Time Travel (30 days) plus a nightly export to R2 by a Workflow | [docs] |
 
-**Shelter isolation.** A database, bucket, and search instance per shelter, resolved in one place: the front door names the shelter, and one data-access layer hands a request only that shelter's bindings. D1 bindings are static, so adding a shelter means adding bindings, running migrations for its database, and redeploying [docs]. That is acceptable for a handful of shelters.
+**Shelter isolation.** A database, bucket, and search instance per shelter, bound only to that shelter's deployment (3.10). Code serving one shelter holds no binding to another's data, so there is no per-request lookup to get wrong.
 
-**What would change this:** dozens of shelters or a need for cross-shelter reporting argues for a shared database with a shelter column.
+**What would change this:** dozens of shelters or a need for cross-shelter reporting argues for one shared deployment and a shared database with a shelter column.
 
 ### 3.7 Where compute runs
 
@@ -292,14 +297,19 @@ Decided [operator]: get away from it.
 | Chat: document parsing (a heavy Python container) | AI Search's own indexing |
 | Chat: message history | The chat Agent's own storage |
 
-**Two ways to stop paying**
+**Decided [operator]: shut it down now.** The two options considered:
 
 | Option | For | Against |
 |---|---|---|
-| **A. Shut the prototype's database now, rebuild chat later (recommended)** | Stops the cost immediately; nobody but the operator uses it [operator] | The live prototype stops working until rebuilt |
+| **A. Shut the prototype's database now, rebuild chat later (chosen)** | Stops the cost immediately; nobody but the operator uses it [operator] | The live prototype stops working until rebuilt |
 | B. Keep it running until chat is rebuilt | Prototype stays demonstrable | Keeps paying through the whole migration |
 
-Taking option A is the operator's action, not part of any move. Before it: export the database once and keep the file.
+Steps, in this order. None has been taken yet; the deletion is irreversible and is done by the operator or on the operator's explicit go-ahead.
+
+1. Export the database once and keep the file. It is the only way back for move 9.
+2. Stop the deploy workflow from touching it: today every backend deploy runs database migrations against it first [code], so deploys would fail once it is gone. Disable the two backend deploy jobs.
+3. Take down or leave idle the two container services and the portal's login, which stop working without it [code, live].
+4. Delete the database project and remove its secrets from the Workers [live] and from the repository's deploy secrets.
 
 **To confirm before rebuilding chat (E15):** AI Search file limits are 4 MiB for most formats and 10 MiB for PDFs with OCR [docs]; the shelter's handbooks must fit or be split. Billing began 2026-12-01 with a free monthly allowance [docs]. Vectorize is used directly only if AI Search does not fit.
 
@@ -337,6 +347,34 @@ Every product in Cloudflare's developer catalog that could apply, and the decisi
 | Turnstile | Not used | Everything is behind sign-in |
 | Python Workers, Sandboxes | Test | E10 |
 
+### 3.10 Addresses and deployments
+
+Decided [operator]: Evermore uses the `backchain.app` domain. A shelter's identity is a stable address such as `foo.backchain.app`, and that address maps to a deployment, the way Cloudflare gives each deployment its own immutable address and lets a stable name point at one.
+
+**How this plan reads that** (confirm, Q1):
+
+- Every build of Evermore is an immutable deployment with its own address.
+- Each shelter's address is an alias that points at exactly one deployment.
+- Moving a shelter to a new version, or back, means repointing its alias. Shelters can be on different versions.
+
+**How to build it.** Three options were compared [docs].
+
+| Option | For | Against |
+|---|---|---|
+| **A. One set of Workers per shelter, each on that shelter's address (recommended)** | Matches the model directly; each set binds only its own database, bucket, search instance, and secrets, so isolation is structural; a shelter is upgraded or rolled back alone; the Access application and identity provider are per address | Workers multiply by shelter; deploys take longer; schedules multiply (100 Workflow schedules per account [docs]) |
+| B. A few release channels (stable, next), each a full set of Workers; a shelter's address maps to a channel | Fewer deployments than shelters | Every channel must bind every shelter's data, so isolation is by lookup again |
+| C. One deployment for all addresses; the address only selects the shelter | Fewest moving parts | Shelters cannot be on different versions; Cloudflare's per-version addresses exist only on its own `workers.dev` domain, and gradual rollout is by percentage, not by address [docs] |
+
+**Recommendation: A**, using one Wrangler environment per shelter, which Cloudflare describes as separately named Workers with their own settings, routes, and custom domains [docs].
+
+- The deployment a shelter points at is a recorded version per shelter; "repointing" is deploying that version to the shelter's environment, and rollback is Cloudflare's own per-Worker rollback.
+- Schedules: one scheduling Workflow per shelter fans out to its modules, so 100 schedules means about 100 shelters.
+- The group-to-role mapping and settings live in each shelter's own database. Only a small operator registry is global.
+- Previews of unreleased work use Cloudflare Previews on a custom domain, which give a stable preview address and a per-deployment address [docs].
+- `backchain.app` is already on the account, with the prototype at `evermore.backchain.app` [live]. Each shelter address is added explicitly, not by wildcard, so other names on the domain are untouched.
+
+**What would change this:** dozens of shelters, where option B's channels cost less to run; or if deploy time per shelter becomes a burden.
+
 ## 4. What must be built first, and what can wait
 
 ### 4.1 Before the foundation: from the shelter
@@ -350,10 +388,10 @@ Every product in Cloudflare's developer catalog that could apply, and the decisi
 | # | Item | Done when |
 |---|---|---|
 | F1 | Account readiness: confirm the plan, enable R2 if needed, staging and production | A test Worker reads and writes D1 and R2 in both |
-| F2 | Access: a hostname-based application, the shelter's Workspace as identity provider, a group-based policy, 8-hour sessions | A group member gets in; a non-member is refused at Access |
-| F3 | Front door: confirms Access, reads groups, resolves shelter and roles, passes them on | A service receives a verified person, shelter, and role set, and refuses a request that did not come through the front door |
-| F4 | Core: shelters, group-to-role mapping, settings, audit log | Changing the mapping changes what a test user can open |
-| F5 | Per-shelter database and bucket resolution in one layer | A request for shelter A cannot receive shelter B's bindings, proven by a test |
+| F2 | Access: a hostname-based application on the shelter's address, the shelter's Workspace as its only identity provider, a group-based policy, 8-hour sessions | A group member gets in; a non-member is refused at Access |
+| F3 | Front door: confirms Access, reads groups, resolves roles, passes them on | A service receives a verified person and role set, and refuses a request that did not come through the front door |
+| F4 | Core: group-to-role mapping, settings, and audit log in the shelter's database; a small operator registry of shelters, addresses, and versions | Changing the mapping changes what a test user can open |
+| F5 | One environment per shelter: its address, Workers, database, bucket, and secrets; a second, empty test shelter to prove it | The test shelter's deployment has no binding to the first shelter's data; each can be deployed and rolled back alone |
 | F6 | Admin panel: mapping, signed-in members, audit log, sign out now | A shelter admin changes a mapping and signs a person out without the operator |
 | F7 | Settings store seeded from a private file; platform constants (models, effort, rubric) in the operator's hands only | No shelter value in public code; no tenant screen shows a model |
 | F8 | Module contract: check, sync, run log, read interface, legacy export, minimum interval | Exercised by one stub module |
@@ -458,7 +496,7 @@ Each under a day; none touches the live artifact or runs a real pull.
 | # | Experiment | Settles |
 |---|---|---|
 | E1 | A front-door Worker behind a hostname-based Access app with a Workspace provider: read groups through the identity lookup, pass context over a service binding to a Worker with static assets | The whole sign-in design, and whether groups arrive as names or IDs |
-| E2 | Two per-shelter databases, one migration set, one resolver | Onboarding cost; that the wall holds |
+| E2 | Two shelter environments from one codebase, each on its own address with its own database; deploy and roll back one without the other | The address-to-deployment model, onboarding cost, and that the wall holds |
 | E3 | Serve the current Analytics build from R2 behind Access | Load time; hidden artifact assumptions |
 | E4 | Import a local checklist backup into a local D1 and run the status parity check | Section 6 before any freeze |
 | E5 | Profile Writing against a polled API, two browsers | Whether live push is needed |
@@ -483,16 +521,18 @@ Each under a day; none touches the live artifact or runs a real pull.
 | Leave the outside Postgres service | Operator | Not expected |
 | Firecrawl for the kept Adopt-a-Pet session | Plan | E8 fails; then Mac upload stays |
 | Front-door Worker resolves identity | Plan | Cloudflare starts passing identity to asset Workers and bindings |
-| A database, bucket, and search instance per shelter | Plan | Dozens of shelters, or cross-shelter reporting |
+| Shelter addresses under `backchain.app`, each mapped to a deployment | Operator | Not expected |
+| One set of Workers per shelter | Plan | Dozens of shelters, or deploy time becomes a burden |
+| Rubric, weights, and judge prompt owned by the operator | Operator | "For now"; revisit when a second shelter asks |
+| Shut the prototype's database now | Operator | Not reversible once done; the export is the way back |
 | Workflows for the judge and reader, Agents for chat | Plan | The judge becomes interactive |
 | Python kept in a Container | Plan | E10 succeeds |
 | Copy worklist documents unchanged | Plan | Never during the move |
 
 ### 7.4 Questions for the operator
 
-- **Q1.** Are the rubric, its weights, and the judge prompt yours for every shelter, like models and effort? This plan assumes yes, and leaves program messages and boilerplate lists per shelter.
-- **Q2.** Shut the prototype's database now (3.8 option A) or keep it until chat is rebuilt?
-- **Q3.** Which address should volunteers use, and does each shelter get its own?
+- **Q1.** Is section 3.10's reading right: each shelter's address points at one deployment, and shelters can be on different versions?
+- **Q2.** What is the first shelter's address name?
 
 ### 7.5 Remaining unknowns
 
@@ -517,3 +557,5 @@ Each under a day; none touches the live artifact or runs a real pull.
 | U17 | Whether a hosted model matches Claude on the judge | The operator's model choice (E11) |
 | U18 | Whether the worklist changed since the last local backup (live 38, backup 37) | Nothing; the final copy is taken at the freeze |
 | U19 | The second shelter's systems | Nothing now |
+| U20 | The account's limit on the number of Workers, and deploy time for one shelter's full set | How far option A in 3.10 scales |
+| U21 | Whether the prototype's database holds anything worth keeping beyond the export | Nothing; the export is taken regardless |
