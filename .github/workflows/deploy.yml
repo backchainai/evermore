@@ -136,7 +136,10 @@ jobs:
 
   deploy-stacker:
     needs: [changes, preflight]
-    if: ${{ needs.changes.outputs.stacker == 'true' && needs.preflight.outputs.configured == 'true' }}
+    # Switched off (#370): the prototype's Pages project was deleted with the rest
+    # of its Cloudflare deployment on 2026-12-28, so there is nothing to deploy to.
+    # See docs/planning/proposal_platform-migration.md. Remove `false &&` to restore.
+    if: ${{ false && needs.changes.outputs.stacker == 'true' && needs.preflight.outputs.configured == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
