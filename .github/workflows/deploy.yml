@@ -197,7 +197,10 @@ jobs:
 
   deploy-retriever:
     needs: [changes, preflight]
-    if: ${{ needs.changes.outputs.retriever == 'true' && needs.preflight.outputs.configured == 'true' }}
+    # Switched off (#368): the outside Postgres projects these jobs migrate are
+    # being shut down, so every run would fail at the migration step. See
+    # docs/planning/proposal_platform-migration.md. Remove `false &&` to restore.
+    if: ${{ false && needs.changes.outputs.retriever == 'true' && needs.preflight.outputs.configured == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -257,7 +260,10 @@ jobs:
 
   deploy-petdata:
     needs: [changes, preflight]
-    if: ${{ needs.changes.outputs.petdata == 'true' && needs.preflight.outputs.configured == 'true' }}
+    # Switched off (#368): the outside Postgres projects these jobs migrate are
+    # being shut down, so every run would fail at the migration step. See
+    # docs/planning/proposal_platform-migration.md. Remove `false &&` to restore.
+    if: ${{ false && needs.changes.outputs.petdata == 'true' && needs.preflight.outputs.configured == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
