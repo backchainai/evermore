@@ -16,6 +16,8 @@ An AI platform for nonprofit animal shelters: it ingests animal data from any sh
 Evermore is in design, with the operator as its only user. The work in front of it is planning, not building: `docs/planning/proposal_platform-migration.md` proposes moving the design partner's two adoption pages (Profile Writing and Analytics) onto Evermore as modules on Cloudflare: per-shelter storage, sign-in through each shelter's Google Workspace with Google groups setting roles, cache-first integration modules, AI work on Cloudflare's AI layer with models and effort set only by the operator, a stable address per shelter under `backchain.app` that maps to its own deployment, and no outside Postgres service. It is a proposal, not an accepted decision.
 
 - Until the proposal is accepted, do not start implementing it, and do not extend the current stack (the portal's login, the tenant model, the container services) in ways the proposal would replace. Ask first.
+- The prototype's outside Postgres projects were deleted on 2026-12-28 and the retriever and petdata deploy jobs are switched off (#368). The deployed portal login and both backend services no longer work, and local setups that point at a hosted database will fail. Do not recreate those databases.
+- Each shelter's environment (its address name, resource identifiers, identity provider) stays in private configuration, never in this repository.
 - The sections below describe what the repository holds today. Where they and the proposal disagree, they describe the present and the proposal describes a possible future.
 - The proposal names no shelter. Keep shelter-identifying values out of this repository; they belong in per-shelter settings and private seed files.
 

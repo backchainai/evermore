@@ -304,7 +304,7 @@ Decided [operator]: get away from it.
 | **A. Shut the prototype's database now, rebuild chat later (chosen)** | Stops the cost immediately; nobody but the operator uses it [operator] | The live prototype stops working until rebuilt |
 | B. Keep it running until chat is rebuilt | Prototype stays demonstrable | Keeps paying through the whole migration |
 
-Steps, in this order. Status on 2026-12-28: step 2 is in a pull request (evermore#369); the deletion in step 4 is irreversible. The account holds three database projects for the prototype (auth, core, petdata) [live].
+Steps, in this order. Status on 2026-12-28: the three database projects for the prototype (auth, core, petdata) were deleted on the operator's instruction, with no export; the account now holds none [live]. Step 2 is merged (evermore#369). Still to do: step 3, and removing the dead database secrets from the Workers and the repository's deploy secrets.
 
 1. No export [operator]. Move 9 therefore has no way back to the old chat data, by choice.
 2. Stop the deploy workflow from touching it: today every backend deploy runs database migrations against it first [code], so deploys would fail once it is gone. Disable the two backend deploy jobs.
@@ -371,6 +371,7 @@ Decided [operator]: Evermore uses the `backchain.app` domain. A shelter's identi
 - Schedules: one scheduling Workflow per shelter fans out to its modules, so 100 schedules means about 100 shelters.
 - The group-to-role mapping and settings live in each shelter's own database. Only a small operator registry is global.
 - Previews of unreleased work use Cloudflare Previews on a custom domain, which give a stable preview address and a per-deployment address [docs].
+- Shelter environments stay out of the public repository [operator]. The public repository holds the code and one template environment for a made-up shelter. Each real shelter's environment (address name, database and bucket identifiers, identity provider) lives in private configuration that the deploy applies on top of the template.
 - `backchain.app` is already on the account, with the prototype at `evermore.backchain.app` [live]. Each shelter address is added explicitly, not by wildcard, so other names on the domain are untouched.
 
 **What would change this:** dozens of shelters, where option B's channels cost less to run; or if deploy time per shelter becomes a burden.
@@ -496,7 +497,7 @@ Each under a day; none touches the live artifact or runs a real pull.
 | # | Experiment | Settles |
 |---|---|---|
 | E1 | A front-door Worker behind a hostname-based Access app with a Workspace provider: read groups through the identity lookup, pass context over a service binding to a Worker with static assets | The whole sign-in design, and whether groups arrive as names or IDs |
-| E2 | Two shelter environments from one codebase, each on its own address with its own database; deploy and roll back one without the other | The address-to-deployment model, onboarding cost, and that the wall holds |
+| E2 | Two shelter environments from one codebase, defined in private configuration over the public template, each on its own address with its own database; deploy and roll back one without the other | The address-to-deployment model, onboarding cost, and that the wall holds |
 | E3 | Serve the current Analytics build from R2 behind Access | Load time; hidden artifact assumptions |
 | E4 | Import a local checklist backup into a local D1 and run the status parity check | Section 6 before any freeze |
 | E5 | Profile Writing against a polled API, two browsers | Whether live push is needed |
@@ -523,6 +524,7 @@ Each under a day; none touches the live artifact or runs a real pull.
 | Front-door Worker resolves identity | Plan | Cloudflare starts passing identity to asset Workers and bindings |
 | Shelter addresses under `backchain.app`, each mapped to a deployment | Operator | Not expected |
 | One set of Workers per shelter | Plan | Dozens of shelters, or deploy time becomes a burden |
+| Shelter environments and address names kept in private configuration | Operator | Not expected |
 | Rubric, weights, and judge prompt owned by the operator | Operator | "For now"; revisit when a second shelter asks |
 | Shut the prototype's database now, without an export | Operator | Not reversible once done |
 | Workflows for the judge and reader, Agents for chat | Plan | The judge becomes interactive |
@@ -531,7 +533,7 @@ Each under a day; none touches the live artifact or runs a real pull.
 
 ### 7.4 Questions for the operator
 
-- **Q1.** One environment per shelter would put each shelter's address name in this public repository's deploy configuration. Keep shelter environments in a private configuration, or accept address names as public?
+None open.
 
 ### 7.5 Remaining unknowns
 
