@@ -304,7 +304,7 @@ Decided [operator]: get away from it.
 | **A. Shut the prototype's database now, rebuild chat later (chosen)** | Stops the cost immediately; nobody but the operator uses it [operator] | The live prototype stops working until rebuilt |
 | B. Keep it running until chat is rebuilt | Prototype stays demonstrable | Keeps paying through the whole migration |
 
-Steps, in this order. Status on 2026-12-28: the three database projects for the prototype (auth, core, petdata) were deleted on the operator's instruction, with no export; the account now holds none [live]. Step 2 is merged (evermore#369). Still to do: step 3, and removing the dead database secrets from the Workers and the repository's deploy secrets.
+Steps, in this order. Status on 2026-12-28: the three database projects for the prototype (auth, core, petdata) were deleted on the operator's instruction, with no export; the account now holds none [live]. Step 2 is merged (evermore#369). Step 3 is done: the two backend Workers, their containers, the portal's Pages project, its custom domain, and its DNS record were deleted the same day, which also removed the Workers' database secrets [live]. Nothing of the prototype is deployed. The portal deploy job, left with no project to deploy to, is switched off (evermore#370). Still to do: remove the dead database secrets from the repository's deploy secrets.
 
 1. No export [operator]. Move 9 therefore has no way back to the old chat data, by choice.
 2. Stop the deploy workflow from touching it: today every backend deploy runs database migrations against it first [code], so deploys would fail once it is gone. Disable the two backend deploy jobs.
@@ -484,7 +484,7 @@ Notes:
 | Claude schema output through the binding unconfirmed | The judge depends on it | E12 before move 5; fallback is a stored key calling the provider through the same layer |
 | Gateway cache collapsing judge runs | Three runs would silently become one | Distinct cache key per run; verified in move 5 |
 | Google access tied to one person | Pulls use the operator's own login | A service credential from the shelter (U4) |
-| Shelter identity in the public repository | Old history and new code could both carry shelter-identifying values | Separate decision on a history rewrite; a check that fails a pull request containing shelter names |
+| Shelter identity in the public repository | Old history and new code could both carry shelter-identifying values | The operator decided not to rewrite history. Going forward, a check that fails a pull request containing shelter names |
 | Volunteer names and free text in the cloud | Walker feedback names people [data] | The shelter's agreement; page shows counts only; US data location |
 | Two copies of logic | Thresholds and the stay model exist in Python and JavaScript [code] | One home per setting; existing cross-check test |
 | Losing dated history | Sources report current state only | Raw snapshots to R2 from each module's first day |
@@ -527,6 +527,7 @@ Each under a day; none touches the live artifact or runs a real pull.
 | Shelter environments and address names kept in private configuration | Operator | Not expected |
 | Rubric, weights, and judge prompt owned by the operator | Operator | "For now"; revisit when a second shelter asks |
 | Shut the prototype's database now, without an export | Operator | Not reversible once done |
+| Leave the public repository's history as it is | Operator | Not expected |
 | Workflows for the judge and reader, Agents for chat | Plan | The judge becomes interactive |
 | Python kept in a Container | Plan | E10 succeeds |
 | Copy worklist documents unchanged | Plan | Never during the move |
