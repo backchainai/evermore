@@ -13,7 +13,7 @@ An AI platform for nonprofit animal shelters: it ingests animal data from any sh
 
 ## Current stage: migration planning
 
-Evermore is in design, with the operator as its only user. The work in front of it is planning, not building: `docs/planning/proposal_platform-migration.md` proposes moving the design partner's two adoption pages (Profile Writing and Analytics) onto Evermore as modules on Cloudflare, with per-shelter storage, Google sign-in, and roles kept in Evermore. It is a proposal, not an accepted decision.
+Evermore is in design, with the operator as its only user. The work in front of it is planning, not building: `docs/planning/proposal_platform-migration.md` proposes moving the design partner's two adoption pages (Profile Writing and Analytics) onto Evermore as modules on Cloudflare: per-shelter storage, sign-in through each shelter's Google Workspace with Google groups setting roles, cache-first integration modules, AI work on Cloudflare's AI layer with models and effort set only by the operator, and no outside Postgres service. It is a proposal, not an accepted decision.
 
 - Until the proposal is accepted, do not start implementing it, and do not extend the current stack (the portal's login, the tenant model, the container services) in ways the proposal would replace. Ask first.
 - The sections below describe what the repository holds today. Where they and the proposal disagree, they describe the present and the proposal describes a possible future.
