@@ -11,6 +11,16 @@ An AI platform for nonprofit animal shelters: it ingests animal data from any sh
 - Decisions: `docs/decisions/0022_monorepo-structure.md`, `0023_github-native-project-management.md`, `0024_standardized-tech-stack.md`
 - Research corpus: `docs/research/README.md`
 
+## Current stage: migration planning
+
+Evermore is in design, with the operator as its only user. The work in front of it is planning, not building: `docs/planning/proposal_platform-migration.md` proposes moving the design partner's two adoption pages (Profile Writing and Analytics) onto Evermore as modules on Cloudflare: per-shelter storage, sign-in through each shelter's Google Workspace with Google groups setting roles, cache-first integration modules, AI work on Cloudflare's AI layer with models and effort set only by the operator, a stable address per shelter under `backchain.app` that maps to its own deployment, and no outside Postgres service. It is a proposal, not an accepted decision.
+
+- Until the proposal is accepted, do not start implementing it, and do not extend the current stack (the portal's login, the tenant model, the container services) in ways the proposal would replace. Ask first.
+- The prototype's outside Postgres projects were deleted on 2026-12-28 and the retriever and petdata deploy jobs are switched off (#368). The deployed portal login and both backend services no longer work, and local setups that point at a hosted database will fail. Do not recreate those databases.
+- Each shelter's environment (its address name, resource identifiers, identity provider) stays in private configuration, never in this repository.
+- The sections below describe what the repository holds today. Where they and the proposal disagree, they describe the present and the proposal describes a possible future.
+- The proposal names no shelter. Keep shelter-identifying values out of this repository; they belong in per-shelter settings and private seed files.
+
 ## Current state: consolidated monorepo (post Phase 3)
 
 The four formerly-separate module repos are now tracked directly in this one git repo. Phase 2 imported each module's committed tree as a clean snapshot (a true monorepo: no submodules, no subtrees, no nested `.git`); the granular pre-consolidation history lives in the archived `ckrough/*` origin repos, not here. Per-module build and test commands live in each module's own `CLAUDE.md`; the tech-stack standard governs all of them.
@@ -51,7 +61,7 @@ Pending follow-ups from the plan: tech-stack conformance, which includes scaffol
 - The repo is now under one git history. Treat moves and deletes carefully and get approval before deleting.
 - User-visible content avoids em-dashes (use colons, parentheses, commas).
 - Per-module build/test commands live in each module's own `CLAUDE.md`; the tech-stack standard governs all of them.
-- The design partner's name was scrubbed from the working tree in Phase 3: code, tests, and docs are genericized to "Shelter Management System (SMS)". Do not reintroduce client names or branded SMS tool names; refer to shelter systems generically. An integration module is named after its integration point, for example `modules/shelterluv/`. The pre-Phase-3 snapshot-import commit still contains the design partner's name in git history; a history scrub is a separate prerequisite before the repo flips public.
+- The design partner's name was scrubbed from the working tree in Phase 3: code, tests, and docs are genericized to "Shelter Management System (SMS)". Do not reintroduce the design partner's name, domain, people, or other identifying values. Naming vendors and integrations (ShelterLuv, Adopt-a-Pet, Petfinder, and the like) is fine. An integration module is named after its integration point, for example `modules/shelterluv/`. The repository is public. Its older history still contains the design partner's name; the operator has decided not to rewrite it, so keep new commits clean.
 - **Claude Code configuration:** the tracked `.claude/settings.json` holds only public plugins and the deny list. daedalus, github, and astral are enabled per clone in the gitignored `.claude/settings.local.json`, which also declares the `backchain` and `astral-sh` marketplaces (`backchain` is a private repo). The tracked `.worktreeinclude` copies that file into every worktree Claude Code creates (`claude --worktree`, EnterWorktree, subagent worktree isolation); a worktree made with `git worktree add` needs it copied in by hand.
 
 ## Commands
