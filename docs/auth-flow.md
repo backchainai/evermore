@@ -6,6 +6,8 @@ End-to-end authentication path for Evermore: how a browser session becomes a val
 
 Supabase Auth is the single identity provider. All modules trust a single Supabase project's JWT signing keys.
 
+> **Status, 2026-12-29:** this describes the prototype's code. The hosted Supabase project was deleted on 2026-12-28, so this flow works only against a local Supabase instance. The planned replacement (sign-in through each shelter's Google Workspace) is in [`proposal_platform-migration.md`](planning/proposal_platform-migration.md).
+
 - **Token format:** RS256 JWT
 - **JWKS endpoint:** `https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json`
 - **Audience claim:** `authenticated`

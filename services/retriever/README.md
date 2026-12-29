@@ -80,7 +80,7 @@ See `.env.example` for all configuration options. LLM access:
 
 The gateway is required: all outbound model calls route through it, and the app fails fast at startup if no gateway is configured. Provider keys (OpenAI, Anthropic) live in the gateway (BYOK), not in app config.
 
-Auth is handled by Supabase (local via `supabase start`, production via Supabase project). See the root [CONTRIBUTING.md](../../CONTRIBUTING.md) for full environment setup.
+Auth is handled by Supabase (local via `supabase start`; no hosted project exists). See the root [CONTRIBUTING.md](../../CONTRIBUTING.md) for full environment setup.
 
 ### Document Preparation
 
@@ -93,18 +93,10 @@ For best results:
 
 ## Deployment
 
-- **Backend:** Cloud Run via `gcloud run deploy --source services/retriever`
-- **Database:** Supabase (managed Postgres + pgvector)
-- **Frontend:** deployed from [`apps/stacker`](../../apps/stacker/) (Cloudflare Pages)
+Not deployed. The service ran on Cloudflare Containers behind a Worker until 2026-12-28, when the prototype's deployment and its hosted database were removed; the deploy job is switched off. It runs locally against local Postgres + pgvector.
 
-### Production Checklist
-
-- [ ] Set `DEBUG=false`
-- [ ] Configure Supabase project with RLS policies
-- [ ] Set up Cloudflare AI Gateway for LLM routing
-- [ ] Configure OpenTelemetry (GCP Cloud Trace or OTLP endpoint)
-- [ ] Enable Langfuse for LLM observability (optional)
-- [ ] HTTPS handled by Cloud Run / Cloudflare Pages
+- How it was deployed: [`docs/guides/cloudflare-containers.md`](docs/guides/cloudflare-containers.md)
+- What replaces it: [`docs/planning/proposal_platform-migration.md`](../../docs/planning/proposal_platform-migration.md)
 
 ## Architecture
 
@@ -123,10 +115,10 @@ For best results:
 **Tech Stack:**
 - **Backend:** Python 3.13+, FastAPI, SQLAlchemy 2.0 async, Pydantic 2.x
 - **LLM:** One OpenAI-compatible LLM gateway (Cloudflare AI Gateway by default), `OpenAICompatProvider` for chat
-- **Vector DB:** Supabase Postgres + pgvector (HNSW cosine + GIN full-text)
+- **Vector DB:** Postgres + pgvector (HNSW cosine + GIN full-text)
 - **Auth:** Supabase Auth / JWKS
 - **Observability:** structlog + OpenTelemetry + Langfuse
-- **Deploy:** Cloud Run (backend)
+- **Deploy:** none at present (see Deployment)
 - **Frontend:** [`apps/stacker`](../../apps/stacker/) in this monorepo: SvelteKit + Svelte 5 runes + Skeleton UI v4
 
 ## Development

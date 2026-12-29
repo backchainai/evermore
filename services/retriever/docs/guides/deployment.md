@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> **Status, 2026-12-29:** nothing described here is deployed. The prototype's hosted database projects and its Cloudflare deployment were removed on 2026-12-28, and the deploy jobs are switched off. The code still runs locally. What replaces this is planned in [`proposal_platform-migration.md`](../../../../docs/planning/proposal_platform-migration.md).
+
 How to deploy Retriever to production on Cloudflare (ADR 0008).
 
 ## Architecture

@@ -22,7 +22,7 @@ Written by `/daedalus:intent`, `/daedalus:spec`, and `/daedalus:plan` on an issu
 
 ## `planning/` - proposals
 
-Pre-decision proposals and specs that are not yet accepted (`profile-grader-integration-spec.md`, `proposal_listing-sync-verification.md`, `proposal_platform-migration.md`). A proposal returns through `/daedalus:decide` when the operator accepts it; until then it carries no status and is not validated.
+Proposals and specs written before a decision record exists (`profile-grader-integration-spec.md`, `proposal_listing-sync-verification.md`, `proposal_platform-migration.md`). `proposal_platform-migration.md` is the operator's working plan for the platform and the current direction; the other two predate it and describe the earlier stack. A proposal returns through `/daedalus:decide` when the operator accepts it; until then it carries no status and is not validated.
 
 ## `research/` - the research corpus
 
