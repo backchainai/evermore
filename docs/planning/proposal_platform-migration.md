@@ -1,6 +1,6 @@
 # Proposal: move Profile Writing and Analytics onto Evermore
 
-Status: proposal, not yet accepted. The shelter is the design partner and is not named here.
+Status: the operator's working plan. The decisions in section 7.3 are made; implementation has not started. The shelter is the design partner and is not named here.
 
 Version 2, 2026-12-28. Evidence tags: **[code]** read in a repository, **[data]** counted in the project directory, **[live]** read from the running artifact or Cloudflare account, **[docs]** Cloudflare's or Firecrawl's own documentation read on 2026-12-28, **[operator]** decided or answered by the operator. Anything else is marked **UNKNOWN**. Repositories: `tools` = the private adoption-tools repository, `evermore` = this repository (public), `project dir` = the private data directory the tools read and write.
 

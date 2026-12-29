@@ -95,7 +95,7 @@ See [CONTRIBUTING.md](../../CONTRIBUTING.md) for full setup instructions includi
 
 ## CI/CD
 
-Repo-wide workflows live in `.github/workflows/`: `ci.yml` (lint/typecheck/test, path-filtered per stack, gated by the `ci-success` job), `claude.yml` and `claude-code-review.yml` (`@claude` automation), `deploy.yml` (Cloudflare Containers / Pages deploys), and `mutation.yml` (mutation testing). See `ci.yml` for the current job graph.
+Repo-wide workflows live in `.github/workflows/`: `ci.yml` (lint/typecheck/test, path-filtered per stack, gated by the `ci-success` job), `claude.yml` and `claude-code-review.yml` (`@claude` automation), `deploy.yml` (Cloudflare Containers / Pages deploys; all three jobs switched off since 2026-12-28, when the prototype's deployment was removed), and `mutation.yml` (mutation testing). See `ci.yml` for the current job graph.
 
 ## Project Structure
 
@@ -167,7 +167,7 @@ follow_imports = "skip"
 
 **Docling OpenAITokenizer API:** `OpenAITokenizer` takes `tokenizer=tiktoken.encoding_for_model("text-embedding-3-small")` (a `tiktoken.Encoding` object), NOT `model_name="text-embedding-3-small"`. Online docs and context7 show the old API — always check the actual constructor signature.
 
-**Environment files:** This service reads its own `.env` via pydantic-settings (do NOT add `extra="ignore"`: it hides typos). In production, the deploy target sets its env vars directly. See `.env.example`. The SvelteKit frontend is a separate app at [`apps/stacker`](../../apps/stacker/) with its own `.env` for `PUBLIC_*` vars; the two are not shared.
+**Environment files:** This service reads its own `.env` via pydantic-settings (do NOT add `extra="ignore"`: it hides typos). When deployed, the deploy target sets its env vars directly (nothing is deployed at present). See `.env.example`. The SvelteKit frontend is a separate app at [`apps/stacker`](../../apps/stacker/) with its own `.env` for `PUBLIC_*` vars; the two are not shared.
 
 **OTel exporter selection:** `tracing.py` auto-selects exporter: GCP Cloud Trace (`gcp_project_id` set) → OTLP/gRPC (`OTEL_EXPORTER_OTLP_ENDPOINT` set, for Jaeger) → Console (debug) → no-op. GCP exporter gracefully falls through if credentials are unavailable (local dev without ADC).
 

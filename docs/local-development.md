@@ -1,5 +1,7 @@
 # Local development
 
+> **Status, 2026-12-29:** local development is the only way to run the prototype. Nothing is deployed and no hosted database exists; everything below uses local services.
+
 This guide brings up the Evermore portal (stacker) on your machine. There are
 two paths:
 

@@ -83,7 +83,7 @@ Access is invite-only / admin-provisioned (issue #153); open self-serve signup i
 - `src/routes/auth/error/` — neutral expired/invalid-link page shown when `/auth/confirm` cannot verify a link.
 - Email templates (`supabase/templates/`): `invite.html` routes here with `type=invite&next=/invite/accept` (lands on the set-password page); `magic_link.html` uses `type=magiclink&next=/app` (lands authenticated on the portal home, no password). Both are registered in `supabase/config.toml` under `[auth.email.template.*]`.
 - Provisioning: admins create a user and issue an invite (`auth.admin.inviteUserByEmail`) or a magic link via Supabase Studio or a service-role call.
-- **Hosted deployment note:** `config.toml` and `supabase/templates/*` govern only local/self-hosted. A hosted project needs its Site URL, redirect allow-list, and email templates set in the Dashboard / Management API. In particular the hosted **Magic Link** template must carry the `token_hash` URL (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=magiclink&next=/app`); the hosted default (`ConfirmationURL`) points at the native `/auth/v1/verify` endpoint, which the app cannot complete.
+- **Hosted deployment note (no hosted project exists as of 2026-12-28; kept for reference):** `config.toml` and `supabase/templates/*` govern only local/self-hosted. A hosted project needs its Site URL, redirect allow-list, and email templates set in the Dashboard / Management API. In particular the hosted **Magic Link** template must carry the `token_hash` URL (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=magiclink&next=/app`); the hosted default (`ConfirmationURL`) points at the native `/auth/v1/verify` endpoint, which the app cannot complete.
 
 ## Gotchas
 

@@ -13,13 +13,13 @@ An AI platform for nonprofit animal shelters: it ingests animal data from any sh
 
 ## Current stage: migration planning
 
-Evermore is in design, with the operator as its only user. The work in front of it is planning, not building: `docs/planning/proposal_platform-migration.md` proposes moving the design partner's two adoption pages (Profile Writing and Analytics) onto Evermore as modules on Cloudflare: per-shelter storage, sign-in through each shelter's Google Workspace with Google groups setting roles, cache-first integration modules, AI work on Cloudflare's AI layer with models and effort set only by the operator, a stable address per shelter under `backchain.app` that maps to its own deployment, and no outside Postgres service. It is a proposal, not an accepted decision.
+Evermore is in design, with the operator as its only user. The work in front of it is planning, not building: `docs/planning/proposal_platform-migration.md` is the operator's working plan for moving the design partner's two adoption pages (Profile Writing and Analytics) onto Evermore as modules on Cloudflare: per-shelter storage, sign-in through each shelter's Google Workspace with Google groups setting roles, cache-first integration modules, AI work on Cloudflare's AI layer with models and effort set only by the operator, a stable address per shelter under `backchain.app` that maps to its own deployment, and no outside Postgres service. Its decisions are the operator's; no implementation has started.
 
-- Until the proposal is accepted, do not start implementing it, and do not extend the current stack (the portal's login, the tenant model, the container services) in ways the proposal would replace. Ask first.
+- Do not start implementing the plan without the operator's go-ahead, and do not extend the current stack (the portal's login, the tenant model, the container services) in ways the plan replaces. Ask first.
 - Nothing of the prototype is deployed. On 2026-12-28 its outside Postgres projects were deleted, and its Cloudflare deployment was torn down: the two backend Workers, their containers, and the portal's Pages project. All three deploy jobs are switched off (#368, #370). Local setups that point at a hosted database will fail. Do not recreate those databases or redeploy the prototype.
 - Each shelter's environment (its address name, resource identifiers, identity provider) stays in private configuration, never in this repository.
-- The sections below describe what the repository holds today. Where they and the proposal disagree, they describe the present and the proposal describes a possible future.
-- The proposal names no shelter. Keep shelter-identifying values out of this repository; they belong in per-shelter settings and private seed files.
+- The sections below describe the prototype's code as it sits in the repository. Where they and the plan disagree, they describe the present code and the plan describes where it is going.
+- The plan names no shelter. Keep shelter-identifying values out of this repository; they belong in per-shelter settings and private seed files.
 
 ## Current state: consolidated monorepo (post Phase 3)
 
@@ -52,7 +52,7 @@ Pending follow-ups from the plan: tech-stack conformance, which includes scaffol
 
 - **Monorepo** (ADR `0022_monorepo-structure.md`), owner `github.com/backchainai`, repo `evermore`.
 - **GitHub-native tracking** (ADR `0023_github-native-project-management.md`): Issues + Projects + PRs + the Claude Code action.
-- **Aggressive tech-stack standardization** (ADR `0024_standardized-tech-stack.md`): every module conforms to `~/.claude/standards/tech-stack-standard.md`; nothing is grandfathered. petdata's SQLite -> Supabase Postgres migration is done (ADR `0025_petdata-postgres-pgvector.md`): it now runs on Supabase Postgres + pgvector via SQLAlchemy async (asyncpg) with Alembic migrations.
+- **Aggressive tech-stack standardization** (ADR `0024_standardized-tech-stack.md`): every module conforms to `~/.claude/standards/tech-stack-standard.md`; nothing is grandfathered. petdata's SQLite -> Supabase Postgres migration is done (ADR `0025_petdata-postgres-pgvector.md`): its code targets Postgres + pgvector via SQLAlchemy async (asyncpg) with Alembic migrations. No hosted database exists any more; it runs against local Postgres only.
 - **Shared design system** (ADR `0031_shared-design-system-package.md`): the cool blue/slate Evermore design system is vendored at `packages/design-system/` as the single source of truth (tokens, fonts, `styles.css` entry, per-primitive `.prompt.md`/`.d.ts` contracts). Every module consumes the same tokens so the suite reads as one product; stacker maps them into its Skeleton theme. The system is designed in a Claude Design project and synced down via `/design-sync`; the repo copy is a mirror, not an independent fork. A new top-level `packages/` directory holds cross-module shared assets, not service code.
 - **The wedge:** the research-backed kennel card.
 

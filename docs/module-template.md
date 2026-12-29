@@ -171,6 +171,8 @@ Stacker's `.env` should point each `PUBLIC_{ID}_API_URL` at the corresponding ho
 
 ## 10. Deploy
 
+> **Status, 2026-12-29:** nothing described here is deployed. The prototype's hosted database projects and its Cloudflare deployment were removed on 2026-12-28, and the deploy jobs are switched off. The code still runs locally. What replaces this is planned in [`proposal_platform-migration.md`](planning/proposal_platform-migration.md).
+
 Deploy targets are governed by ADR `0029_all-cloudflare-hosting.md`, not by this template: Cloudflare Pages for `apps/stacker`, Cloudflare Containers behind a Worker router for backend services like this one. CI/CD is GitHub Actions authenticated to Cloudflare with a scoped API token; there are no long-lived service-account keys. See the ADR (and its follow-ups) for current wrangler/container tooling status.
 
 ## 11. Verification checklist

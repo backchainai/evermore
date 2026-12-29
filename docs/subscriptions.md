@@ -125,6 +125,8 @@ For immediate cutoff (fraud, a ban), use Supabase user-ban or session-revocation
 
 ### Hosted enablement (evermore-auth)
 
+> **Status, 2026-12-29:** the hosted `evermore-auth` project was deleted on 2026-12-28. This section records how the hosted step worked; there is no hosted project to enable it on.
+
 There is a single Supabase auth project for the whole suite (see `docs/auth-flow.md`: "Supabase Auth is the single identity provider. All modules trust a single Supabase project's JWT signing keys"). Hosted, it is the `evermore-auth` project. Its schema, including the `subscriptions` table and this hook, is sourced from the migrations under `apps/stacker/supabase/`, and its local dev instance uses `project_id = "stacker"` in `config.toml` (the portal historically owns the Supabase config directory). "evermore-auth" and "stacker" name the same project, not two different databases.
 
 So enabling the hook on evermore-auth means enabling it on that single hosted auth project, the same project whose schema these `apps/stacker/supabase/migrations/` define: Auth -> Hooks -> Custom Access Token, pointing at the `custom_access_token_hook` Postgres function. Enabling it locally via `config.toml` does not flip the hosted toggle; that hosted step is still manual today and tracking it as config-as-code (so hosted auth settings stop being click-ops) is issue #157.

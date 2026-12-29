@@ -2,9 +2,14 @@
 
 An AI platform for nonprofit animal shelters. Evermore ingests animal data from whatever system a shelter already uses, generates research-backed adoption marketing, answers staff questions, and is measured against one outcome: more healthy, safe, and permanent adoptions for homeless animals.
 
+## Status
+
+Evermore is in design. The code in this repository is a prototype that runs locally; nothing is deployed. Its hosted database projects and its Cloudflare deployment were removed on 2026-12-28, and the deploy jobs are switched off. The plan for the platform that replaces the prototype is [`docs/planning/proposal_platform-migration.md`](docs/planning/proposal_platform-migration.md).
+
 ## Start here
 
 - **Run it locally:** [`docs/local-development.md`](docs/local-development.md)
+- **Where it is going:** [`docs/planning/proposal_platform-migration.md`](docs/planning/proposal_platform-migration.md)
 - **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **Vision and architecture:** [`docs/evermore-vision-and-architecture.md`](docs/evermore-vision-and-architecture.md)
 - **Decisions:** [`docs/decisions/`](docs/decisions/)
