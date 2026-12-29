@@ -304,7 +304,7 @@ Decided [operator]: get away from it.
 | **A. Shut the prototype's database now, rebuild chat later (chosen)** | Stops the cost immediately; nobody but the operator uses it [operator] | The live prototype stops working until rebuilt |
 | B. Keep it running until chat is rebuilt | Prototype stays demonstrable | Keeps paying through the whole migration |
 
-Steps, in this order. Status on 2026-12-28: the three database projects for the prototype (auth, core, petdata) were deleted on the operator's instruction, with no export; the account now holds none [live]. Step 2 is merged (evermore#369). Step 3 is done: the two backend Workers, their containers, the portal's Pages project, its custom domain, and its DNS record were deleted the same day, which also removed the Workers' database secrets [live]. Nothing of the prototype is deployed. The portal deploy job, left with no project to deploy to, is switched off (evermore#370). Still to do: remove the dead database secrets from the repository's deploy secrets.
+Steps, in this order. Status on 2026-12-28: the three database projects for the prototype (auth, core, petdata) were deleted on the operator's instruction, with no export; the account now holds none [live]. Step 2 is merged (evermore#369). Step 3 is done: the two backend Workers, their containers, the portal's Pages project, its custom domain, and its DNS record were deleted the same day, which also removed the Workers' database secrets [live]. The email-sending subdomain set up for the prototype's address, and the six DNS records Cloudflare managed for it, were deleted as well; no DNS record for the prototype's address remains, and Evermore cannot send email until a sending subdomain is set up again [live]. Nothing of the prototype is deployed. The portal deploy job, left with no project to deploy to, is switched off (evermore#370). Still to do: remove the dead database secrets from the repository's deploy secrets.
 
 1. No export [operator]. Move 9 therefore has no way back to the old chat data, by choice.
 2. Stop the deploy workflow from touching it: today every backend deploy runs database migrations against it first [code], so deploys would fail once it is gone. Disable the two backend deploy jobs.
@@ -338,7 +338,7 @@ Every product in Cloudflare's developer catalog that could apply, and the decisi
 | Workers Logs | Use | Turned on for every Worker; off on today's two [live] |
 | Resource Tagging | Use | Tag each resource with its shelter |
 | Browser Run | Not used | Always identified as a bot; no kept login |
-| Email Service | Not used | No invites under group-based access; beta |
+| Email Service | Not used | No invites under group-based access; beta. The prototype's sending subdomain was removed on 2026-12-28 |
 | Flagship | Not used | A settings row covers cutover switches |
 | Agent Memory | Not used | Private beta |
 | Workers for Platforms, Tenant | Not used | For running customers' code and for reseller accounts |
